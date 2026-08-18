@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}{{ contact.full_name }} — Contact Detail{% endblock %}
+{% block header_title %}Contact Profile{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="monochrome-card rounded-xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <div class="w-16 h-16 rounded-full bg-zinc-800 border-2 border-zinc-700 flex items-center justify-center font-mono font-bold text-xl text-zinc-100">
+                    {{ contact.first_name[0] }}{{ contact.last_name[0] }}
+                </div>
+                <div>
+                    <div class="flex items-center space-x-3">
+                        <h1 class="text-2xl font-bold font-mono text-zinc-100">{{ contact.full_name }}</h1>
+                        <span class="px-2.5 py-0.5 rounded text-xs font-mono uppercase border border-zinc-700 bg-zinc-900 text-zinc-300">
+                            {{ contact.contact_type or 'General' }}
+                        </span>
+                    </div>
+                    <p class="text-xs font-mono text-zinc-400 mt-1">
+                        {{ contact.email or 'No email' }} • {{ contact.phone or 'No phone' }} • Owner: {{ contact.owner_agent.full_name }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <a href="{{ url_for('contacts.edit_contact', id=contact.id) }}" 
+                   class="px-4 py-2 bg-zinc-900 border border-zinc-700 text-zinc-200 font-mono text-xs rounded-lg hover:bg-zinc-800 transition">
+                    EDIT PROFILE
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="monochrome-card rounded-xl p-6">
+                <h3 class="text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider mb-4 flex items-center gap-2">
+                    <i data-lucide="message-square" class="w-4 h-4 text-zinc-400"></i>
+                    <span>Log New Activity / Communication</span>
+                </h3>
+
+                <form hx-post="{{ url_for('contacts.log_activity', id=contact.id) }}" 
+                      hx-target="#activity-timeline-container" 
+                      hx-swap="outerHTML" 
+                      class="space-y-4">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Activity Type</label>
+                            <select name="type" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
+                                <option value="call">📞 Phone Call</option>
+                                <option value="email">✉️ Email Sent</option>
+                                <option value="meeting">🤝 In-Person Meeting</option>
+                                <option value="showing">🏠 Property Showing</option>
+                                <option value="note">📝 General Note</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Activity Notes</label>
+                        <textarea name="notes" rows="3" required placeholder="Details about the interaction..."
+                                  class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-100"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-4 py-2 bg-zinc-100 text-zinc-950 font-mono font-semibold text-xs rounded-md hover:bg-zinc-200 transition">
+                            LOG ACTIVITY →
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="activity-timeline-container" class="monochrome-card rounded-xl p-6">
+                {% include "contacts/_activity_timeline.html" %}
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            
+            <div class="monochrome-card rounded-xl p-6 space-y-4 font-mono text-xs">
+                <h3 class="font-bold text-zinc-100 uppercase tracking-wider border-b border-zinc-800 pb-2">CRM Metadata</h3>
+                
+                <div class="flex justify-between">
+                    <span class="text-zinc-500">Lifecycle Stage:</span>
+                    <span class="text-zinc-200 capitalize font-bold">{{ contact.lifecycle_stage }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-500">Temperature:</span>
+                    <span class="text-zinc-200 capitalize font-bold">{{ contact.temperature }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-500">Lead Source:</span>
+                    <span class="text-zinc-200 capitalize">{{ contact.source or 'N/A' }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-zinc-500">Created:</span>
+                    <span class="text-zinc-400">{{ contact.created_at.strftime('%b %d, %Y') }}</span>
+                </div>
+            </div>
+
+            <div class="monochrome-card rounded-xl p-6 space-y-4">
+                <h3 class="text-xs font-mono font-bold text-zinc-100 uppercase tracking-wider flex items-center justify-between border-b border-zinc-800 pb-2">
+                    <span>Property Interests</span>
+                    <i data-lucide="home" class="w-4 h-4 text-zinc-400"></i>
+                </h3>
+
+                <div class="space-y-3">
+                    {% if interests %}
+                        {% for interest in interests %}
+                            <div class="p-3 bg-zinc-950 rounded-lg border border-zinc-800 font-mono text-xs">
+                                <a href="{{ url_for('properties.view_property', id=interest.property.id) }}" class="font-bold text-zinc-100 hover:underline block truncate">
+                                    {{ interest.property.address_line1 }}
+                                </a>
+                                <div class="flex items-center justify-between mt-1 text-[11px] text-zinc-400">
+                                    <span>${{ "{:,.2f}".format(interest.property.price) }}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 uppercase text-[10px] text-zinc-300">
+                                        {{ interest.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-xs font-mono text-zinc-500">No properties linked yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

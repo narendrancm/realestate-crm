@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}{{ property.address_line1 }} — Property Detail{% endblock %}
+{% block header_title %}Property Listing Detail{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="monochrome-card rounded-xl p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-2xl font-bold font-mono text-zinc-100">{{ property.address_line1 }}</h1>
+                    <span class="px-2.5 py-1 rounded text-xs font-mono uppercase font-bold border border-zinc-700 bg-zinc-900 text-zinc-200">
+                        {{ property.status.replace('_', ' ') }}
+                    </span>
+                </div>
+                <p class="text-xs font-mono text-zinc-400 mt-1">
+                    {{ property.full_address }} • Listing Agent: {{ property.listing_agent.full_name }}
+                </p>
+            </div>
+
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl font-bold font-mono text-zinc-100">${{ "{:,.2f}".format(property.price) }}</span>
+                <a href="{{ url_for('properties.edit_property', id=property.id) }}" 
+                   class="px-4 py-2 bg-zinc-900 border border-zinc-700 text-zinc-200 font-mono text-xs rounded-lg hover:bg-zinc-800 transition">
+                    EDIT LISTING
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="monochrome-card rounded-xl p-6">
+                <h3 class="text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider mb-4 flex items-center justify-between">
+                    <span>Listing Images Gallery</span>
+                    <i data-lucide="image" class="w-4 h-4 text-zinc-400"></i>
+                </h3>
+
+                {% if property.images %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        {% for img in property.images %}
+                            <div class="h-48 rounded-lg overflow-hidden border border-zinc-800 bg-zinc-950 relative">
+                                <img src="{{ img.url }}" alt="Property Photo" class="w-full h-full object-cover">
+                                {% if img.is_primary %}
+                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-zinc-950/90 text-zinc-100 text-[10px] font-mono border border-zinc-700">PRIMARY</span>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="p-8 border border-dashed border-zinc-800 rounded-lg text-center text-xs font-mono text-zinc-500 mb-6">
+                        No images uploaded for this property yet.
+                    </div>
+                {% endif %}
+
+                <form action="{{ url_for('properties.upload_image', id=property.id) }}" method="POST" class="flex gap-3">
+                    <input type="url" name="image_url" required placeholder="Paste image URL (e.g. https://images.unsplash.com/...)" 
+                           class="flex-1 bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none">
+                    <button type="submit" class="px-4 py-2 bg-zinc-100 text-zinc-950 font-mono font-bold text-xs rounded-lg hover:bg-zinc-200 transition">
+                        ADD IMAGE
+                    </button>
+                </form>
+            </div>
+
+            <div class="monochrome-card rounded-xl p-6 space-y-4">
+                <h3 class="text-sm font-mono font-bold text-zinc-100 uppercase tracking-wider border-b border-zinc-800 pb-2">
+                    Property Specs & Description
+                </h3>
+
+                <div class="grid grid-cols-3 gap-4 text-center font-mono py-2">
+                    <div class="p-3 bg-zinc-950 rounded-lg border border-zinc-800">
+                        <span class="block text-lg font-bold text-zinc-100">{{ property.bedrooms or 'N/A' }}</span>
+                        <span class="text-[10px] text-zinc-500 uppercase">Bedrooms</span>
+                    </div>
+                    <div class="p-3 bg-zinc-950 rounded-lg border border-zinc-800">
+                        <span class="block text-lg font-bold text-zinc-100">{{ property.bathrooms or 'N/A' }}</span>
+                        <span class="text-[10px] text-zinc-500 uppercase">Bathrooms</span>
+                    </div>
+                    <div class="p-3 bg-zinc-950 rounded-lg border border-zinc-800">
+                        <span class="block text-lg font-bold text-zinc-100">{{ "{:,}".format(property.square_feet or 0) }}</span>
+                        <span class="text-[10px] text-zinc-500 uppercase">Square Feet</span>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <h4 class="text-xs font-mono text-zinc-400 uppercase mb-1">Description</h4>
+                    <p class="text-xs font-mono text-zinc-300 whitespace-pre-wrap">{{ property.description or 'No description provided.' }}</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="space-y-6">
+            
+            <div class="monochrome-card rounded-xl p-6 space-y-4">
+                <h3 class="text-xs font-mono font-bold text-zinc-100 uppercase tracking-wider flex items-center justify-between border-b border-zinc-800 pb-2">
+                    <span>Link Interested Contact</span>
+                    <i data-lucide="user-check" class="w-4 h-4 text-zinc-400"></i>
+                </h3>
+
+                <form hx-post="{{ url_for('properties.add_interest', id=property.id) }}" 
+                      hx-target="#interest-list-container" 
+                      hx-swap="outerHTML" 
+                      class="space-y-3">
+                    
+                    <div>
+                        <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Select Contact</label>
+                        <select name="contact_id" required class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
+                            <option value="">-- Choose Buyer/Client --</option>
+                            {% for c in available_contacts %}
+                                <option value="{{ c.id }}">{{ c.full_name }} ({{ c.lifecycle_stage }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Interest Status</label>
+                        <select name="status" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-200 focus:outline-none">
+                            <option value="interested">Interested</option>
+                            <option value="showing_scheduled">Showing Scheduled</option>
+                            <option value="viewed">Viewed</option>
+                            <option value="offer_made">Offer Made</option>
+                            <option value="not_interested">Not Interested</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full py-2 bg-zinc-100 text-zinc-950 font-mono font-bold text-xs rounded-lg hover:bg-zinc-200 transition">
+                        LINK CONTACT →
+                    </button>
+                </form>
+            </div>
+
+            <div id="interest-list-container" class="monochrome-card rounded-xl p-6">
+                {% include "properties/_interest_list.html" %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

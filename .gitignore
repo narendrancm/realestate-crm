@@ -1,0 +1,19 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+env/
+venv/
+ENV/
+
+# Environment variables & local DBs
+.env
+*.db
+*.sqlite3
+
+# IDE / System
+.vscode/
+.idea/
+.DS_Store
+*.log

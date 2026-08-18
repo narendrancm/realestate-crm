@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Contacts & Leads — Apex Real Estate CRM{% endblock %}
+{% block header_title %}Contacts & Leads Management{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-xl font-bold font-mono text-zinc-100">Contact Directory</h2>
+            <p class="text-xs font-mono text-zinc-500">Unified buyer, seller, landlord & renter leads</p>
+        </div>
+        <a href="{{ url_for('contacts.create_contact') }}" 
+           class="inline-flex items-center space-x-2 px-4 py-2 bg-zinc-100 text-zinc-950 font-mono font-semibold text-xs rounded-lg hover:bg-zinc-200 transition shadow-lg">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>NEW CONTACT</span>
+        </a>
+    </div>
+
+    <div class="monochrome-card rounded-xl p-4">
+        <form hx-get="{{ url_for('contacts.list_contacts') }}" 
+              hx-target="#contact-table-wrapper" 
+              hx-trigger="keyup from:find input delay:300ms, change from:select"
+              class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+            <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Search Contact</label>
+                <div class="relative">
+                    <input type="text" name="q" placeholder="Name, email, phone..." 
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg pl-9 pr-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-zinc-100">
+                    <i data-lucide="search" class="w-4 h-4 text-zinc-500 absolute left-3 top-2.5"></i>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Lifecycle Stage</label>
+                <select name="lifecycle_stage" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 focus:outline-none">
+                    <option value="">All Stages</option>
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="qualified">Qualified</option>
+                    <option value="nurturing">Nurturing</option>
+                    <option value="client">Client</option>
+                    <option value="past_client">Past Client</option>
+                    <option value="lost">Lost</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Temperature</label>
+                <select name="temperature" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 focus:outline-none">
+                    <option value="">All Temps</option>
+                    <option value="hot">🔥 Hot</option>
+                    <option value="warm">⚡ Warm</option>
+                    <option value="cold">❄️ Cold</option>
+                </select>
+            </div>
+
+            {% if agents %}
+            <div>
+                <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Assigned Agent</label>
+                <select name="owner_agent_id" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-xs font-mono text-zinc-300 focus:outline-none">
+                    <option value="">All Agents</option>
+                    {% for a in agents %}
+                        <option value="{{ a.id }}">{{ a.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+
+    <div id="contact-table-wrapper" class="monochrome-card rounded-xl overflow-hidden">
+        {% include "contacts/_contact_table.html" %}
+    </div>
+
+</div>
+{% endblock %}

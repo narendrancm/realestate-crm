@@ -1,0 +1,81 @@
+<div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse font-mono text-xs">
+        <thead>
+            <tr class="bg-zinc-900/90 text-zinc-400 border-b border-zinc-800 uppercase text-[10px] tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Contact Name</th>
+                <th class="py-3.5 px-4 font-semibold">Type & Source</th>
+                <th class="py-3.5 px-4 font-semibold">Stage</th>
+                <th class="py-3.5 px-4 font-semibold">Temp</th>
+                <th class="py-3.5 px-4 font-semibold">Assigned Agent</th>
+                <th class="py-3.5 px-4 font-semibold">Last Contact</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-800/60 text-zinc-300">
+            {% if contacts %}
+                {% for contact in contacts %}
+                <tr class="hover:bg-zinc-900/60 transition group">
+                    <td class="py-3 px-4">
+                        <a href="{{ url_for('contacts.view_contact', id=contact.id) }}" class="font-bold text-zinc-100 group-hover:underline flex items-center space-x-2">
+                            <span class="w-7 h-7 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-[10px] font-bold text-zinc-200">
+                                {{ contact.first_name[0] }}{{ contact.last_name[0] }}
+                            </span>
+                            <span>{{ contact.full_name }}</span>
+                        </a>
+                        <span class="block text-[11px] text-zinc-500 mt-0.5">{{ contact.email or 'No email' }} • {{ contact.phone or 'No phone' }}</span>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-300 capitalize">
+                            {{ contact.contact_type or 'General' }}
+                        </span>
+                        <span class="block text-[10px] text-zinc-500 mt-1 capitalize">Via: {{ contact.source or 'Direct' }}</span>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        <span class="px-2 py-0.5 rounded border text-[11px] capitalize font-medium
+                            {{ 'bg-emerald-950/80 border-emerald-800 text-emerald-300' if contact.lifecycle_stage == 'client' else '' }}
+                            {{ 'bg-blue-950/80 border-blue-800 text-blue-300' if contact.lifecycle_stage in ['contacted','qualified'] else '' }}
+                            {{ 'bg-amber-950/80 border-amber-800 text-amber-300' if contact.lifecycle_stage == 'nurturing' else '' }}
+                            {{ 'bg-zinc-900 border-zinc-800 text-zinc-400' if contact.lifecycle_stage in ['new','past_client','lost'] else '' }}">
+                            {{ contact.lifecycle_stage.replace('_', ' ') }}
+                        </span>
+                    </td>
+
+                    <td class="py-3 px-4">
+                        {% if contact.temperature == 'hot' %}
+                            <span class="text-xs px-2 py-0.5 rounded bg-red-950/80 border border-red-800 text-red-300">🔥 Hot</span>
+                        {% elif contact.temperature == 'warm' %}
+                            <span class="text-xs px-2 py-0.5 rounded bg-amber-950/80 border border-amber-800 text-amber-300">⚡ Warm</span>
+                        {% else %}
+                            <span class="text-xs px-2 py-0.5 rounded bg-blue-950/80 border border-blue-800 text-blue-300">❄️ Cold</span>
+                        {% endif %}
+                    </td>
+
+                    <td class="py-3 px-4 text-zinc-400">
+                        {{ contact.owner_agent.full_name if contact.owner_agent else 'Unassigned' }}
+                    </td>
+
+                    <td class="py-3 px-4 text-zinc-500">
+                        {{ contact.last_contacted_at.strftime('%b %d, %Y') if contact.last_contacted_at else 'Never' }}
+                    </td>
+
+                    <td class="py-3 px-4 text-right">
+                        <a href="{{ url_for('contacts.view_contact', id=contact.id) }}" 
+                           class="inline-flex items-center space-x-1 text-xs font-bold text-zinc-300 hover:text-zinc-100 hover:bg-zinc-800 px-2.5 py-1 rounded transition">
+                            <span>VIEW</span>
+                            <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="7" class="py-8 text-center text-zinc-500 font-mono">
+                        No contacts found matching your criteria.
+                    </td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>

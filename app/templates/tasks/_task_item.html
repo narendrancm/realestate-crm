@@ -1,0 +1,39 @@
+<div id="task-item-{{ task.id }}" 
+     class="flex items-center justify-between p-3 rounded-lg border border-zinc-800 bg-zinc-950/80 hover:border-zinc-700 transition">
+    <div class="flex items-center space-x-3">
+        <form hx-post="{{ url_for('tasks.complete_task', id=task.id) }}" 
+              hx-target="#task-item-{{ task.id }}" 
+              hx-swap="outerHTML" 
+              class="inline">
+            <button type="submit" class="w-5 h-5 rounded border border-zinc-700 flex items-center justify-center transition {{ 'bg-zinc-100 border-zinc-100 text-zinc-950' if task.status == 'completed' else 'hover:border-zinc-400' }}">
+                {% if task.status == 'completed' %}
+                    <i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>
+                {% endif %}
+            </button>
+        </form>
+
+        <div>
+            <p class="text-xs font-mono text-zinc-100 {{ 'line-through text-zinc-500' if task.status == 'completed' else '' }}">
+                {{ task.title }}
+            </p>
+            {% if task.due_date %}
+                <span class="text-[10px] font-mono text-zinc-500">
+                    Due: {{ task.due_date.strftime('%b %d, %H:%M') }}
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="flex items-center space-x-2">
+        {% if task.related_contact %}
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                {{ task.related_contact.first_name }}
+            </span>
+        {% endif %}
+        {% if task.related_property %}
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-zinc-400">
+                Prop #{{ task.related_property.id }}
+            </span>
+        {% endif %}
+    </div>
+</div>

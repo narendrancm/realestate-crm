@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-zinc-950 text-zinc-100 dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Real Estate CRM{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f8fafc',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- HTMX -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        
+        .monochrome-card {
+            background: rgba(18, 18, 20, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        }
+        .monochrome-card:hover {
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+        .htmx-indicator { display: none; }
+        .htmx-request .htmx-indicator { display: inline-block; }
+    </style>
+</head>
+<body class="h-full font-sans antialiased bg-zinc-950 text-zinc-100 selection:bg-zinc-100 selection:text-zinc-950">
+
+    {% if current_user.is_authenticated %}
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sleek Sidebar Navigation -->
+        <aside class="w-64 bg-zinc-900 border-r border-zinc-800 flex flex-col justify-between z-20 shrink-0">
+            <div>
+                <!-- Brand Header -->
+                <div class="h-16 flex items-center justify-between px-6 border-b border-zinc-800 bg-zinc-950/40">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 rounded bg-zinc-100 text-zinc-950 flex items-center justify-center font-mono font-bold text-sm">
+                            CRM
+                        </div>
+                        <div>
+                            <span class="font-semibold text-sm tracking-wider uppercase text-zinc-100">Apex Real Estate</span>
+                            <span class="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Enterprise v1.0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="p-4 space-y-1 text-sm font-medium">
+                    <a href="{{ url_for('tasks.dashboard') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint == 'tasks.dashboard' else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    
+                    <a href="{{ url_for('contacts.list_contacts') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('contacts.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
+                        <i data-lucide="users" class="w-4 h-4"></i>
+                        <span>Contacts & Leads</span>
+                    </a>
+
+                    <a href="{{ url_for('properties.list_properties') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('properties.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span>Properties</span>
+                    </a>
+
+                    <a href="{{ url_for('transactions.list_transactions') }}" 
+                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('transactions.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
+                        <i data-lucide="git-pull-request" class="w-4 h-4"></i>
+                        <span>Transactions Pipeline</span>
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Agent User Profile footer -->
+            <div class="p-4 border-t border-zinc-800 bg-zinc-950/40">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-9 h-9 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-mono font-bold text-zinc-200">
+                            {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+                        </div>
+                        <div class="truncate max-w-[120px]">
+                            <p class="text-xs font-semibold text-zinc-100 truncate">{{ current_user.full_name }}</p>
+                            <p class="text-[10px] font-mono text-zinc-400 capitalize">{{ current_user.role }}</p>
+                        </div>
+                    </div>
+                    <form action="{{ url_for('auth.logout') }}" method="POST" class="inline">
+                        <button type="submit" title="Logout" class="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+            
+            <!-- Top Navbar Bar -->
+            <header class="h-16 bg-zinc-900/80 backdrop-blur border-b border-zinc-800 flex items-center justify-between px-8 z-10 shrink-0">
+                <div class="flex items-center space-x-4">
+                    <h1 class="text-lg font-semibold tracking-tight text-zinc-100 font-mono">
+                        {% block header_title %}Overview{% endblock %}
+                    </h1>
+                </div>
+
+                <!-- Notification & Quick Stats -->
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-800 border border-zinc-700 text-zinc-300">
+                        Agent ID: #{{ current_user.id }}
+                    </span>
+                    <span class="inline-flex items-center text-xs font-mono px-2.5 py-1 rounded bg-emerald-950/80 border border-emerald-800 text-emerald-300">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> DB Synced
+                    </span>
+                </div>
+            </header>
+
+            <!-- Flash Messages -->
+            <main class="flex-1 overflow-y-auto p-8">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="mb-6 space-y-2">
+                            {% for category, message in messages %}
+                                <div class="px-4 py-3 rounded-md text-sm border flex items-center justify-between font-mono transition-all duration-200
+                                    {{ 'bg-emerald-950/70 border-emerald-800 text-emerald-200' if category == 'success' else '' }}
+                                    {{ 'bg-red-950/70 border-red-800 text-red-200' if category == 'error' else '' }}
+                                    {{ 'bg-zinc-800 border-zinc-700 text-zinc-200' if category == 'info' else '' }}">
+                                    <div class="flex items-center space-x-2">
+                                        <i data-lucide="{{ 'check-circle' if category == 'success' else ('alert-circle' if category == 'error' else 'info') }}" class="w-4 h-4"></i>
+                                        <span>{{ message }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+        {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <script>
+        lucide.createIcons();
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            lucide.createIcons();
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

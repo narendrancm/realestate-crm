@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Property' if property else 'New Property' }} — Apex CRM{% endblock %}
+{% block header_title %}{{ 'Edit Property Listing' if property else 'Add Property Listing' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto">
+    <div class="monochrome-card rounded-xl p-8">
+        <h2 class="text-lg font-mono font-bold text-zinc-100 uppercase tracking-wider mb-6 border-b border-zinc-800 pb-3">
+            {{ 'Edit Details for ' + property.address_line1 if property else 'Property Registration Form' }}
+        </h2>
+
+        <form action="{{ url_for('properties.edit_property', id=property.id) if property else url_for('properties.create_property') }}" 
+              method="POST" class="space-y-6">
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Address Line 1 *</label>
+                    <input type="text" name="address_line1" required value="{{ property.address_line1 if property else '' }}"
+                           placeholder="123 Ocean Drive"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">City *</label>
+                        <input type="text" name="city" required value="{{ property.city if property else '' }}"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">State *</label>
+                        <input type="text" name="state" required value="{{ property.state if property else '' }}"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Postal Code *</label>
+                        <input type="text" name="postal_code" required value="{{ property.postal_code if property else '' }}"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Listing Price ($) *</label>
+                    <input type="number" step="0.01" name="price" required value="{{ property.price if property else '' }}"
+                           placeholder="750000.00"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Property Type</label>
+                    <select name="property_type" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-200 focus:outline-none">
+                        <option value="single_family" {{ 'selected' if property and property.property_type == 'single_family' }}>Single Family</option>
+                        <option value="condo" {{ 'selected' if property and property.property_type == 'condo' }}>Condo</option>
+                        <option value="multi_family" {{ 'selected' if property and property.property_type == 'multi_family' }}>Multi Family</option>
+                        <option value="townhouse" {{ 'selected' if property and property.property_type == 'townhouse' }}>Townhouse</option>
+                        <option value="land" {{ 'selected' if property and property.property_type == 'land' }}>Land</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Bedrooms</label>
+                    <input type="number" name="bedrooms" value="{{ property.bedrooms if property else '' }}"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Bathrooms</label>
+                    <input type="number" step="0.5" name="bathrooms" value="{{ property.bathrooms if property else '' }}"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Square Feet</label>
+                    <input type="number" name="square_feet" value="{{ property.square_feet if property else '' }}"
+                           class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3.5 py-2.5 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Listing Status</label>
+                    <select name="status" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-200 focus:outline-none">
+                        {% for st in ['active','pending','under_contract','sold','off_market','expired','withdrawn'] %}
+                            <option value="{{ st }}" {{ 'selected' if property and property.status == st }}>{{ st.replace('_', ' ').title() }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Seller Contact (Optional)</label>
+                    <select name="seller_contact_id" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2.5 text-xs font-mono text-zinc-200 focus:outline-none">
+                        <option value="">-- Select Seller --</option>
+                        {% for c in contacts %}
+                            <option value="{{ c.id }}" {{ 'selected' if property and property.seller_contact_id == c.id }}>{{ c.full_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-mono uppercase text-zinc-400 mb-1">Description</label>
+                <textarea name="description" rows="4" class="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-xs font-mono text-zinc-100 focus:border-zinc-100 focus:outline-none">{{ property.description if property else '' }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-end space-x-4 pt-4 border-t border-zinc-800">
+                <a href="{{ url_for('properties.list_properties') }}" class="text-xs font-mono text-zinc-400 hover:text-zinc-100 px-4 py-2">CANCEL</a>
+                <button type="submit" class="px-6 py-2.5 bg-zinc-100 text-zinc-950 font-mono font-bold text-xs rounded-lg hover:bg-zinc-200 transition">
+                    {{ 'UPDATE PROPERTY' if property else 'SAVE LISTING' }} →
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}

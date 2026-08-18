@@ -1,0 +1,26 @@
+<div id="interest-list-container">
+    <h3 class="text-xs font-mono font-bold text-zinc-100 uppercase tracking-wider mb-3 flex items-center justify-between">
+        <span>Linked Buyers ({{ interests|length }})</span>
+        <i data-lucide="users" class="w-4 h-4 text-zinc-400"></i>
+    </h3>
+
+    {% if interests %}
+        <div class="space-y-3">
+            {% for interest in interests %}
+                <div class="p-3 bg-zinc-950 rounded-lg border border-zinc-800 font-mono text-xs">
+                    <div class="flex items-center justify-between">
+                        <a href="{{ url_for('contacts.view_contact', id=interest.contact.id) }}" class="font-bold text-zinc-100 hover:underline">
+                            {{ interest.contact.full_name }}
+                        </a>
+                        <span class="px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[10px] text-zinc-300 uppercase">
+                            {{ interest.status.replace('_', ' ') }}
+                        </span>
+                    </div>
+                    <p class="text-[10px] text-zinc-500 mt-1">{{ interest.contact.phone or interest.contact.email or 'No contact info' }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-xs font-mono text-zinc-500">No contacts linked to this property yet.</p>
+    {% endif %}
+</div>

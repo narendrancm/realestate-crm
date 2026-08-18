@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In — Apex Real Estate CRM{% endblock %}
+
+{% block auth_content %}
+<div class="min-h-screen bg-zinc-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Subtle ASCII/Grid overlay background -->
+    <div class="absolute inset-0 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none"></div>
+
+    <div class="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <div class="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-mono font-bold text-xl mx-auto shadow-2xl">
+            CRM
+        </div>
+        <h2 class="mt-4 text-center text-2xl font-bold tracking-tight text-zinc-100 font-mono">
+            APEX REAL ESTATE CRM
+        </h2>
+        <p class="mt-1 text-center text-xs font-mono text-zinc-500 uppercase tracking-widest">
+            AUTHENTICATION PORTAL
+        </p>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <div class="bg-zinc-900/90 border border-zinc-800 py-8 px-6 shadow-2xl rounded-xl backdrop-blur sm:px-10">
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="mb-4 space-y-2">
+                        {% for category, message in messages %}
+                            <div class="px-3 py-2 rounded text-xs font-mono border bg-red-950/70 border-red-800 text-red-200">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <form class="space-y-6" action="{{ url_for('auth.login') }}" method="POST">
+                <div>
+                    <label for="email" class="block text-xs font-mono uppercase tracking-wider text-zinc-400">
+                        Agent / User Email
+                    </label>
+                    <div class="mt-1">
+                        <input id="email" name="email" type="email" autocomplete="email" required
+                               placeholder="agent@apex.com"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3.5 py-2.5 text-zinc-100 text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-100 focus:ring-1 focus:ring-zinc-100 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="password" class="block text-xs font-mono uppercase tracking-wider text-zinc-400">
+                        Password
+                    </label>
+                    <div class="mt-1">
+                        <input id="password" name="password" type="password" autocomplete="current-password" required
+                               placeholder="••••••••••••"
+                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3.5 py-2.5 text-zinc-100 text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-100 focus:ring-1 focus:ring-zinc-100 transition">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input id="remember" name="remember" type="checkbox"
+                               class="h-4 w-4 bg-zinc-950 border-zinc-800 rounded text-zinc-100 focus:ring-zinc-100 focus:ring-offset-zinc-900">
+                        <label for="remember" class="ml-2 block text-xs font-mono text-zinc-400">
+                            Remember session
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit"
+                            class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-mono font-semibold text-zinc-950 bg-zinc-100 hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-100 transition">
+                        ENTER PORTAL →
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6 border-t border-zinc-800 pt-4 text-center space-y-2">
+                <p class="text-xs font-mono text-zinc-400">
+                    New Agent or Broker? 
+                    <a href="{{ url_for('auth.register') }}" class="font-bold text-zinc-100 hover:underline">Register Account Here →</a>
+                </p>
+                <p class="text-[11px] font-mono text-zinc-500">
+                    Demo credentials: <code class="text-zinc-300">admin@apex.com</code> / <code class="text-zinc-300">AdminPass123!</code>
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

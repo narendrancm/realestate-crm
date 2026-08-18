@@ -1,0 +1,24 @@
+<div id="stage-pipeline-wrapper" class="space-y-4">
+    <div class="flex items-center justify-between font-mono text-xs border-b border-zinc-800 pb-3">
+        <h3 class="font-bold text-zinc-100 uppercase tracking-wider">Transaction Stage progression</h3>
+        <span class="text-zinc-400">Current Status: <strong class="text-zinc-100 capitalize">{{ transaction.stage.replace('_', ' ') }}</strong></span>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-9 gap-2 pt-2">
+        {% for st in stages %}
+            {% set is_current = (transaction.stage == st) %}
+            
+            <form hx-post="{{ url_for('transactions.update_stage', id=transaction.id) }}" 
+                  hx-target="#stage-pipeline-wrapper" 
+                  hx-swap="outerHTML">
+                <input type="hidden" name="stage" value="{{ st }}">
+                <button type="submit" 
+                        class="w-full p-2.5 rounded-lg border font-mono text-[10px] text-center transition flex flex-col items-center justify-center gap-1
+                        {{ 'bg-zinc-100 text-zinc-950 font-bold border-zinc-100 shadow-lg scale-105' if is_current else 'bg-zinc-950 border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200' }}">
+                    <span class="w-2 h-2 rounded-full {{ 'bg-zinc-950 animate-ping' if is_current else 'bg-zinc-700' }}"></span>
+                    <span class="truncate uppercase leading-tight">{{ st.replace('_', ' ') }}</span>
+                </button>
+            </form>
+        {% endfor %}
+    </div>
+</div>
