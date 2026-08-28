@@ -43,10 +43,12 @@ def create_app(config_class=DevConfig):
             
         return response
 
-    # Auto-initialize database tables
+    # Auto-initialize database tables and seed baseline data
     with app.app_context():
         try:
             db.create_all()
+            from app.services.seeder import seed_if_empty
+            seed_if_empty()
         except Exception as e:
             app.logger.warning(f"Database table create check notice: {e}")
 

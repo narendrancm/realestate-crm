@@ -12,8 +12,12 @@ class Config:
     if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
         DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
     
+    # On Vercel serverless, filesystem is read-only except /tmp
+    is_vercel = bool(os.environ.get('VERCEL'))
+    default_sqlite_path = '/tmp/crm.db' if is_vercel else os.path.join(basedir, '../crm.db')
+
     # In development or testing without an active PostgreSQL, fallback to SQLite
-    SQLALCHEMY_DATABASE_URI = DATABASE_URL or f"sqlite:///{os.path.join(basedir, '../crm.db')}"
+    SQLALCHEMY_DATABASE_URI = DATABASE_URL or f"sqlite:///{default_sqlite_path}"
     SQLALCHEMY_ENGINE_OPTIONS = {
         "pool_pre_ping": True,
     }
@@ -22,7 +26,9 @@ class DevConfig(Config):
     DEBUG = True
     # If DATABASE_URL is localhost and not forced, default to SQLite for instant local dev
     if not os.environ.get('FORCE_POSTGRES') and (not Config.DATABASE_URL or 'localhost' in str(Config.DATABASE_URL)):
-        SQLALCHEMY_DATABASE_URI = f"sqlite:///{os.path.join(basedir, '../crm.db')}"
+        is_vercel = bool(os.environ.get('VERCEL'))
+        default_sqlite_path = '/tmp/crm.db' if is_vercel else os.path.join(basedir, '../crm.db')
+        SQLALCHEMY_DATABASE_URI = f"sqlite:///{default_sqlite_path}"
 
 class TestConfig(Config):
     TESTING = True
