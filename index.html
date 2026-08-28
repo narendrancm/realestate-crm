@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RealEstate CRM (Exploration)</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f6f8fb;
+        color: #1f2937;
+      }
+
+      header {
+        background: #0f172a;
+        color: #fff;
+        padding: 1rem 1.5rem;
+      }
+
+      main {
+        max-width: 1000px;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+      }
+
+      .card {
+        background: #fff;
+        border-radius: 10px;
+        padding: 1rem;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      }
+
+      h1,
+      h2 {
+        margin: 0 0 0.75rem;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 1rem;
+      }
+
+      li {
+        margin-bottom: 0.5rem;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 0.15rem 0.45rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        background: #e2e8f0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>RealEstate CRM (Exploration Build)</h1>
+      <p>A tiny demo CRM dataset for experimenting with real-estate workflows.</p>
+    </header>
+
+    <main>
+      <section class="grid" aria-label="CRM snapshot">
+        <article class="card">
+          <h2>Leads</h2>
+          <ul>
+            <li><strong>Ava Thompson</strong> <span class="tag">Buyer</span> - Interested in 3BHK homes</li>
+            <li><strong>Ravi Patel</strong> <span class="tag">Seller</span> - Wants to list downtown condo</li>
+            <li><strong>Sofia Lee</strong> <span class="tag">Investor</span> - Looking for rental yield above 6%</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Properties</h2>
+          <ul>
+            <li><strong>P-102</strong> - 3BHK Villa, Green Meadows - $420,000</li>
+            <li><strong>P-204</strong> - 2BHK Condo, City Center - $260,000</li>
+            <li><strong>P-311</strong> - Studio, Riverside - $150,000</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>Tasks</h2>
+          <ul>
+            <li>Schedule site visit with Ava on Tuesday</li>
+            <li>Collect property photos for P-204</li>
+            <li>Share investment sheet with Sofia</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>
