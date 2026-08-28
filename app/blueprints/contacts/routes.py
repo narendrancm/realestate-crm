@@ -19,35 +19,7 @@ def get_scoped_contacts_query():
 @contacts_bp.route('/', methods=['GET'])
 @login_required
 def list_contacts():
-    query = get_scoped_contacts_query()
-
-    stage_filter = request.args.get('lifecycle_stage')
-    temp_filter = request.args.get('temperature')
-    owner_filter = request.args.get('owner_agent_id')
-    search_q = request.args.get('q', '').strip()
-
-    if stage_filter:
-        query = query.filter(Contact.lifecycle_stage == stage_filter)
-    if temp_filter:
-        query = query.filter(Contact.temperature == temp_filter)
-    if owner_filter and current_user.role != 'agent':
-        query = query.filter(Contact.owner_agent_id == int(owner_filter))
-    if search_q:
-        search_pattern = f"%{search_q}%"
-        query = query.filter(
-            (Contact.first_name.ilike(search_pattern)) |
-            (Contact.last_name.ilike(search_pattern)) |
-            (Contact.email.ilike(search_pattern)) |
-            (Contact.phone.ilike(search_pattern))
-        )
-
-    contacts = query.order_by(Contact.updated_at.desc()).all()
-    agents = User.query.filter_by(is_active=True).all() if current_user.role != 'agent' else []
-
-    if request.headers.get('HX-Request'):
-        return render_template('contacts/_contact_table.html', contacts=contacts)
-
-    return render_template('contacts/list.html', contacts=contacts, agents=agents)
+    return redirect(url_for('leads.list_leads', **request.args))
 
 @contacts_bp.route('/new', methods=['GET', 'POST'])
 @login_required
@@ -95,12 +67,7 @@ def create_contact():
 @contacts_bp.route('/<int:id>', methods=['GET'])
 @login_required
 def view_contact(id):
-    contact = get_scoped_contacts_query().filter_by(id=id).first_or_404()
-    activities = Activity.query.filter_by(contact_id=contact.id).order_by(Activity.occurred_at.desc()).all()
-    interests = PropertyInterest.query.filter_by(contact_id=contact.id).all()
-    available_properties = Property.query.filter_by(status='active').all()
-
-    return render_template('contacts/detail.html', contact=contact, activities=activities, interests=interests, available_properties=available_properties)
+    return redirect(url_for('leads.view_lead', id=id))
 
 @contacts_bp.route('/<int:id>/edit', methods=['GET', 'POST'])
 @login_required

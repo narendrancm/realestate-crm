@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Channel Partners — Apex Real Estate OS{% endblock %}
+{% block header_title %}Channel Partners & Broker Network{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto font-mono text-xs">
+
+    <!-- Commission Summary Ribbon -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl text-xs">
+        <div class="px-3 py-1">
+            <span class="text-[10px] uppercase text-[#71717A] block">Partner Network</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">{{ partners|length }}</div>
+            <p class="text-[10px] text-[#71717A] mt-0.5">Active broker agencies</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Pending Payouts</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">₹{{ "{:,.0f}".format(total_commission_pending) }}</div>
+            <p class="text-[10px] text-[#F59E0B] mt-0.5">On active bookings</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Paid Commission</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">₹{{ "{:,.0f}".format(total_commission_paid) }}</div>
+            <p class="text-[10px] text-[#10B981] mt-0.5">Settled lifetime payouts</p>
+        </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="moru-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-sm font-semibold text-[#FAFAFA]">Registered Channel Partners</h2>
+            <p class="text-[11px] text-[#71717A] mt-0.5">Manage partner tiers, commission rates, and referral attribution</p>
+        </div>
+
+        <button onclick="document.getElementById('new-partner-modal').classList.remove('hidden')"
+                class="px-3.5 py-1.5 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold rounded-lg transition flex items-center gap-1.5 text-xs">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Register Partner</span>
+        </button>
+    </div>
+
+    <!-- Partners Table -->
+    <div class="moru-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3">Firm / Agency</th>
+                        <th class="px-5 py-3">Contact Person</th>
+                        <th class="px-5 py-3">Tier & Rate</th>
+                        <th class="px-5 py-3">RERA Reg</th>
+                        <th class="px-5 py-3">Earned Commission</th>
+                        <th class="px-5 py-3 text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% if partners %}
+                        {% for p in partners %}
+                            <tr class="hover:bg-[#18181B]/50 transition">
+                                <td class="px-5 py-3.5">
+                                    <span class="font-medium text-[#FAFAFA] block">{{ p.firm_name }}</span>
+                                    <span class="text-[10px] text-[#71717A]">{{ p.contacts|length }} Leads Referred</span>
+                                </td>
+
+                                <td class="px-5 py-3.5 text-[#FAFAFA]">
+                                    <span class="font-medium block">{{ p.contact_person }}</span>
+                                    <span class="text-[10px] text-[#71717A]">{{ p.phone }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5">
+                                    <span class="px-2 py-0.5 rounded text-[10px] uppercase font-mono bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                                        {{ p.tier.upper() }} ({{ p.commission_rate_percent }}%)
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-3.5 text-[#71717A] text-[11px]">
+                                    {{ p.rera_registration or 'Verified' }}
+                                </td>
+
+                                <td class="px-5 py-3.5 font-medium">
+                                    <span class="text-[#FAFAFA] block">₹{{ "{:,.0f}".format(p.total_commission_earned) }}</span>
+                                    <span class="text-[10px] text-[#71717A]">Pending: ₹{{ "{:,.0f}".format(p.pending_commission) }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5 text-right">
+                                    <span class="inline-flex items-center text-[10px] text-[#10B981]">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981] mr-1.5"></span>
+                                        Active
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center text-[#71717A]">
+                                No channel partners registered yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- NEW PARTNER MODAL -->
+<div id="new-partner-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="moru-card w-full max-w-md p-6 space-y-4 bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl font-mono text-xs">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h3 class="text-sm font-medium text-[#FAFAFA]">Register Channel Partner</h3>
+            <button onclick="document.getElementById('new-partner-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('channel_partners.create_partner') }}" method="POST" class="space-y-3.5">
+            <div>
+                <label class="block text-[#71717A] mb-1">Firm / Agency Name *</label>
+                <input type="text" name="firm_name" required placeholder="e.g. Metro Realty Advisors"
+                       class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[#71717A] mb-1">Contact Person *</label>
+                    <input type="text" name="contact_person" required placeholder="e.g. Rajesh Sharma"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[#71717A] mb-1">Phone Number *</label>
+                    <input type="tel" name="phone" required placeholder="e.g. 9840112233"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-[#71717A] mb-1">Partner Tier</label>
+                    <select name="tier" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                        <option value="silver">Silver (2.0%)</option>
+                        <option value="gold">Gold (2.5%)</option>
+                        <option value="platinum">Platinum (3.0%)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[#71717A] mb-1">Commission Rate (%)</label>
+                    <input type="number" step="0.1" name="commission_rate_percent" value="2.0" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1">RERA Registration #</label>
+                <input type="text" name="rera_registration" placeholder="e.g. RERA/CP/2026/0991" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="document.getElementById('new-partner-modal').classList.add('hidden')" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] rounded-lg hover:text-[#FAFAFA]">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">Register Partner →</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

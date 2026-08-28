@@ -1,19 +1,31 @@
-# Python artifacts
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
-.venv/
-env/
+
+# Virtual environments
 venv/
+env/
 ENV/
+.venv/
 
-# Environment variables & local DBs
+# Environment variables & secrets
 .env
-*.db
-*.sqlite3
+.env.*
+!.env.example
 
-# IDE / System
+# Database files
+*.sqlite
+*.sqlite3
+*.db
+instance/
+
+# IDE & Editor files
 .vscode/
 .idea/
-.DS_Store
+*.swp
+*.swo
+
+# Testing & logs
+.pytest_cache/
 *.log

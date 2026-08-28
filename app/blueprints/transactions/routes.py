@@ -26,18 +26,7 @@ def get_scoped_transactions_query():
 @transactions_bp.route('/', methods=['GET'])
 @login_required
 def list_transactions():
-    query = get_scoped_transactions_query()
-    stage_filter = request.args.get('stage')
-
-    if stage_filter:
-        query = query.filter(Transaction.stage == stage_filter)
-
-    transactions = query.order_by(Transaction.updated_at.desc()).all()
-    properties = Property.query.all()
-    contacts = Contact.query.all()
-    agents = User.query.filter_by(is_active=True).all()
-
-    return render_template('transactions/list.html', transactions=transactions, stages=STAGES, properties=properties, contacts=contacts, agents=agents)
+    return redirect(url_for('pipeline.kanban'))
 
 @transactions_bp.route('/new', methods=['POST'])
 @login_required

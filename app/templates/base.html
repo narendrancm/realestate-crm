@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-zinc-950 text-zinc-100 dark">
+<html lang="en" class="h-full bg-[#09090B] text-[#FAFAFA] dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Real Estate CRM{% endblock %}</title>
+    <title>{% block title %}Apex Real Estate OS — AI Sales Operating System{% endblock %}</title>
+    
+    <!-- Meta & SEO Tags -->
+    <meta name="description" content="Apex Real Estate OS: Calm, minimal, AI-native sales operating system for real estate developers and brokers.">
+    <meta name="theme-color" content="#09090B">
+    <meta name="robots" content="noindex, nofollow">
     
     <!-- Google Fonts: Inter & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,150 +23,335 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            50: '#f8fafc',
-                            900: '#0f172a',
-                            950: '#020617',
+                        surface: {
+                            base: '#09090B',
+                            card: '#121215',
+                            raised: '#18181B',
+                            hover: '#202024',
+                            border: '#27272A',
+                            borderSubtle: 'rgba(255, 255, 255, 0.08)'
+                        },
+                        text: {
+                            primary: '#FAFAFA',
+                            secondary: '#E4E4E7',
+                            muted: '#A1A1AA',
+                            dim: '#71717A'
                         }
                     },
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                         mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    borderRadius: {
+                        'md': '8px',
+                        'lg': '12px',
+                        'xl': '16px',
+                        '2xl': '20px'
                     }
                 }
             }
         }
     </script>
     
-    <!-- HTMX -->
+    <!-- HTMX, Lucide Icons, Chart.js -->
     <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #09090b; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #09090B; }
+        ::-webkit-scrollbar-thumb { background: #27272A; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
         
-        .monochrome-card {
-            background: rgba(18, 18, 20, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
+        .moru-card {
+            background: #121215;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
-        .monochrome-card:hover {
-            border-color: rgba(255, 255, 255, 0.25);
+        .moru-card:hover {
+            border-color: rgba(255, 255, 255, 0.14);
         }
+        
+        .moru-table th {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #71717A;
+            border-bottom: 1px solid #27272A;
+            padding: 12px 16px;
+        }
+        .moru-table td {
+            font-size: 13px;
+            color: #E4E4E7;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 14px 16px;
+        }
+        .moru-table tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+        
         .htmx-indicator { display: none; }
         .htmx-request .htmx-indicator { display: inline-block; }
     </style>
 </head>
-<body class="h-full font-sans antialiased bg-zinc-950 text-zinc-100 selection:bg-zinc-100 selection:text-zinc-950">
+<body class="h-full font-sans antialiased bg-[#09090B] text-[#FAFAFA] selection:bg-[#FAFAFA] selection:text-[#09090B] overflow-hidden">
 
     {% if current_user.is_authenticated %}
     <div class="flex h-screen overflow-hidden">
         
-        <!-- Sleek Sidebar Navigation -->
-        <aside class="w-64 bg-zinc-900 border-r border-zinc-800 flex flex-col justify-between z-20 shrink-0">
-            <div>
+        <!-- Left Sidebar Navigation -->
+        <aside id="main-sidebar" class="w-64 bg-[#121215] border-r border-[#27272A] flex flex-col justify-between z-30 shrink-0 transition-all duration-200">
+            <div class="flex flex-col h-full overflow-y-auto">
+                
                 <!-- Brand Header -->
-                <div class="h-16 flex items-center justify-between px-6 border-b border-zinc-800 bg-zinc-950/40">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded bg-zinc-100 text-zinc-950 flex items-center justify-center font-mono font-bold text-sm">
-                            CRM
+                <div class="h-16 flex items-center justify-between px-5 border-b border-[#27272A] bg-[#09090B]/50 shrink-0">
+                    <a href="{{ url_for('dashboard.index') }}" class="flex items-center space-x-3 group">
+                        <div class="w-7 h-7 rounded-md bg-[#FAFAFA] text-[#09090B] flex items-center justify-center font-mono font-bold text-xs">
+                            AP
                         </div>
                         <div>
-                            <span class="font-semibold text-sm tracking-wider uppercase text-zinc-100">Apex Real Estate</span>
-                            <span class="block text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Enterprise v1.0</span>
+                            <span class="font-semibold text-sm tracking-tight text-[#FAFAFA] block">Apex OS</span>
+                            <span class="text-[10px] text-[#71717A] block uppercase tracking-wider font-mono">Real Estate CRM</span>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
-                <!-- Navigation Links -->
-                <nav class="p-4 space-y-1 text-sm font-medium">
-                    <a href="{{ url_for('tasks.dashboard') }}" 
-                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint == 'tasks.dashboard' else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-                        <span>Dashboard</span>
-                    </a>
+                <!-- Navigation Rail -->
+                <nav class="p-3 space-y-4 text-xs font-medium flex-1">
                     
-                    <a href="{{ url_for('contacts.list_contacts') }}" 
-                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('contacts.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
-                        <i data-lucide="users" class="w-4 h-4"></i>
-                        <span>Contacts & Leads</span>
-                    </a>
+                    <!-- HOME -->
+                    <div class="space-y-0.5">
+                        <a href="{{ url_for('dashboard.index') }}" 
+                           class="flex items-center space-x-2.5 px-3 py-2 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('dashboard.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                            <i data-lucide="layout-grid" class="w-4 h-4 text-[#A1A1AA]"></i>
+                            <span>My Day</span>
+                        </a>
+                    </div>
 
-                    <a href="{{ url_for('properties.list_properties') }}" 
-                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('properties.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
-                        <i data-lucide="building-2" class="w-4 h-4"></i>
-                        <span>Properties</span>
-                    </a>
-
-                    <a href="{{ url_for('transactions.list_transactions') }}" 
-                       class="flex items-center space-x-3 px-3 py-2.5 rounded-md transition-all duration-150 {{ 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm' if request.endpoint and request.endpoint.startswith('transactions.') else 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60' }}">
-                        <i data-lucide="git-pull-request" class="w-4 h-4"></i>
-                        <span>Transactions Pipeline</span>
-                    </a>
-                </nav>
-            </div>
-
-            <!-- Agent User Profile footer -->
-            <div class="p-4 border-t border-zinc-800 bg-zinc-950/40">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-full bg-zinc-800 border border-zinc-700 flex items-center justify-center text-xs font-mono font-bold text-zinc-200">
-                            {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
-                        </div>
-                        <div class="truncate max-w-[120px]">
-                            <p class="text-xs font-semibold text-zinc-100 truncate">{{ current_user.full_name }}</p>
-                            <p class="text-[10px] font-mono text-zinc-400 capitalize">{{ current_user.role }}</p>
+                    <!-- SALES -->
+                    <div>
+                        <div class="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Sales</div>
+                        <div class="space-y-0.5 mt-1">
+                            <a href="{{ url_for('leads.list_leads') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('leads.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                                    <span>Leads</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('pipeline.kanban') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('pipeline.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+                                    <span>Pipeline</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('site_visits.list_site_visits') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('site_visits.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                    <span>Site Visits</span>
+                                </div>
+                            </a>
                         </div>
                     </div>
-                    <form action="{{ url_for('auth.logout') }}" method="POST" class="inline">
-                        <button type="submit" title="Logout" class="p-2 text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 rounded-md transition">
-                            <i data-lucide="log-out" class="w-4 h-4"></i>
-                        </button>
-                    </form>
+
+                    <!-- PROPERTY -->
+                    <div>
+                        <div class="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Property</div>
+                        <div class="space-y-0.5 mt-1">
+                            <a href="{{ url_for('inventory.list_projects') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint == 'inventory.list_projects' or (request.endpoint and 'view_project' in request.endpoint) else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+                                    <span>Inventory & Towers</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('inventory.property_matching_workbench') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint == 'inventory.property_matching_workbench' else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="crosshair" class="w-3.5 h-3.5"></i>
+                                    <span>Match Studio</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- TRANSACTIONS -->
+                    <div>
+                        <div class="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Transactions</div>
+                        <div class="space-y-0.5 mt-1">
+                            <a href="{{ url_for('deal_room.list_deals') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('deal_room.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                                    <span>Deal Rooms</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('bookings.list_bookings') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('bookings.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    <span>Bookings & CLP</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('channel_partners.list_partners') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('channel_partners.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="handshake" class="w-3.5 h-3.5"></i>
+                                    <span>Channel Partners</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- INTELLIGENCE -->
+                    <div>
+                        <div class="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Intelligence</div>
+                        <div class="space-y-0.5 mt-1">
+                            <a href="{{ url_for('copilot.console') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('copilot.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                                    <span>AI Copilot</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- MANAGEMENT -->
+                    {% if current_user.is_admin_or_manager %}
+                    <div>
+                        <div class="px-3 pb-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Management</div>
+                        <div class="space-y-0.5 mt-1">
+                            <a href="{{ url_for('reports.index') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('reports.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="bar-chart-2" class="w-3.5 h-3.5"></i>
+                                    <span>Analytics</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('team.list_team') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and request.endpoint.startswith('team.') else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+                                    <span>Team & Access</span>
+                                </div>
+                            </a>
+                            <a href="{{ url_for('team.audit_logs') }}" 
+                               class="flex items-center justify-between px-3 py-1.5 rounded-lg transition-all {{ 'bg-[#27272A] text-[#FAFAFA] font-medium' if request.endpoint and 'audit_logs' in request.endpoint else 'text-[#A1A1AA] hover:text-[#FAFAFA] hover:bg-[#18181B]' }}">
+                                <div class="flex items-center space-x-2.5">
+                                    <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+                                    <span>Audit Trail</span>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                </nav>
+
+                <!-- Persona Switcher Bar & Profile Footer -->
+                <div class="p-3 border-t border-[#27272A] bg-[#09090B]/50 shrink-0 space-y-2">
+                    <div class="flex items-center justify-between bg-[#18181B] px-2.5 py-1.5 rounded-md border border-[#27272A]">
+                        <span class="text-[10px] font-mono text-[#71717A]">Persona:</span>
+                        <div class="flex items-center space-x-1 text-[10px] font-mono">
+                            <a href="{{ url_for('auth.quick_login', role_name='admin') }}" class="px-1.5 py-0.5 rounded {{ 'bg-[#27272A] text-[#FAFAFA] font-bold' if current_user.role == 'super_admin' or current_user.role == 'admin' else 'text-[#71717A] hover:text-[#FAFAFA]' }}">Admin</a>
+                            <a href="{{ url_for('auth.quick_login', role_name='sales_manager') }}" class="px-1.5 py-0.5 rounded {{ 'bg-[#27272A] text-[#FAFAFA] font-bold' if current_user.role == 'sales_manager' else 'text-[#71717A] hover:text-[#FAFAFA]' }}">Mgr</a>
+                            <a href="{{ url_for('auth.quick_login', role_name='sales_executive') }}" class="px-1.5 py-0.5 rounded {{ 'bg-[#27272A] text-[#FAFAFA] font-bold' if current_user.role == 'sales_executive' else 'text-[#71717A] hover:text-[#FAFAFA]' }}">Rep</a>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <div class="flex items-center space-x-2.5 min-w-0">
+                            <div class="w-7 h-7 rounded-full bg-[#27272A] text-[#FAFAFA] flex items-center justify-center text-xs font-mono font-medium shrink-0">
+                                {{ current_user.first_name[0] }}{{ current_user.last_name[0] }}
+                            </div>
+                            <div class="truncate">
+                                <p class="text-xs font-medium text-[#FAFAFA] truncate">{{ current_user.full_name }}</p>
+                                <p class="text-[10px] text-[#71717A] capitalize truncate">{{ current_user.role_title }}</p>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('auth.logout') }}" title="Logout" class="p-1.5 text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] rounded-md transition">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
                 </div>
+
             </div>
         </aside>
 
-        <!-- Main Content Wrapper -->
-        <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <!-- Main Content Shell -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#09090B]">
             
-            <!-- Top Navbar Bar -->
-            <header class="h-16 bg-zinc-900/80 backdrop-blur border-b border-zinc-800 flex items-center justify-between px-8 z-10 shrink-0">
-                <div class="flex items-center space-x-4">
-                    <h1 class="text-lg font-semibold tracking-tight text-zinc-100 font-mono">
-                        {% block header_title %}Overview{% endblock %}
-                    </h1>
+            <!-- Top Command Bar -->
+            <header class="h-14 bg-[#121215]/80 backdrop-blur border-b border-[#27272A] flex items-center justify-between px-6 z-20 shrink-0">
+                <div class="flex items-center space-x-4 flex-1">
+                    
+                    <!-- Mobile Hamburger -->
+                    <button id="toggle-sidebar" class="p-1.5 text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B] rounded-lg md:hidden">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+
+                    <!-- Global Search Trigger (Ctrl + K) -->
+                    <button onclick="openCommandPalette()" class="flex items-center space-x-2.5 px-3 py-1.5 rounded-lg bg-[#18181B] border border-[#27272A] text-[#71717A] hover:text-[#E4E4E7] hover:border-[#3F3F46] text-xs font-mono transition w-full max-w-xs">
+                        <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                        <span class="flex-1 text-left">Search anything...</span>
+                        <kbd class="text-[10px] bg-[#27272A] px-1.5 py-0.5 rounded text-[#A1A1AA] border border-[#3F3F46]">Ctrl K</kbd>
+                    </button>
                 </div>
 
-                <!-- Notification & Quick Stats -->
-                <div class="flex items-center space-x-4">
-                    <span class="text-xs font-mono px-2.5 py-1 rounded bg-zinc-800 border border-zinc-700 text-zinc-300">
-                        Agent ID: #{{ current_user.id }}
+                <!-- Right Quick Controls -->
+                <div class="flex items-center space-x-3">
+                    
+                    <!-- AI Ingest Trigger -->
+                    <button onclick="document.getElementById('zero-data-entry-modal').classList.remove('hidden')"
+                            class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-[#18181B] border border-[#27272A] text-[#E4E4E7] hover:bg-[#202024] text-xs rounded-lg transition font-medium">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                        <span>AI Ingest</span>
+                    </button>
+
+                    <!-- Quick Add Lead -->
+                    <a href="{{ url_for('leads.create_lead') }}" 
+                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 bg-[#FAFAFA] text-[#09090B] hover:bg-[#E4E4E7] text-xs font-semibold rounded-lg transition">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>New Lead</span>
+                    </a>
+
+                    <!-- Org Tenant Indicator -->
+                    <span class="text-[11px] font-mono px-2 py-1 rounded bg-[#18181B] border border-[#27272A] text-[#71717A] hidden lg:inline-block">
+                        {{ current_user.organization.name if current_user.organization else 'Apex Real Estate' }}
                     </span>
-                    <span class="inline-flex items-center text-xs font-mono px-2.5 py-1 rounded bg-emerald-950/80 border border-emerald-800 text-emerald-300">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-2 animate-pulse"></span> DB Synced
+
+                    <span class="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981] mr-1.5"></span> Live
                     </span>
                 </div>
             </header>
 
-            <!-- Flash Messages -->
-            <main class="flex-1 overflow-y-auto p-8">
+            <!-- Main Scrollable Canvas -->
+            <main class="flex-1 overflow-y-auto p-6 md:p-8 bg-[#09090B]">
+                
+                <!-- Flash Messages Banner -->
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
-                        <div class="mb-6 space-y-2">
+                        <div class="mb-6 space-y-2 max-w-4xl">
                             {% for category, message in messages %}
-                                <div class="px-4 py-3 rounded-md text-sm border flex items-center justify-between font-mono transition-all duration-200
-                                    {{ 'bg-emerald-950/70 border-emerald-800 text-emerald-200' if category == 'success' else '' }}
-                                    {{ 'bg-red-950/70 border-red-800 text-red-200' if category == 'error' else '' }}
-                                    {{ 'bg-zinc-800 border-zinc-700 text-zinc-200' if category == 'info' else '' }}">
-                                    <div class="flex items-center space-x-2">
-                                        <i data-lucide="{{ 'check-circle' if category == 'success' else ('alert-circle' if category == 'error' else 'info') }}" class="w-4 h-4"></i>
+                                <div class="px-4 py-3 rounded-lg text-xs border flex items-center justify-between font-mono transition-all duration-150
+                                    {{ 'bg-[#18181B] border-[#10B981]/50 text-[#FAFAFA]' if category == 'success' else '' }}
+                                    {{ 'bg-[#18181B] border-[#EF4444]/50 text-[#FAFAFA]' if category == 'error' else '' }}
+                                    {{ 'bg-[#18181B] border-[#F59E0B]/50 text-[#FAFAFA]' if category == 'warning' else '' }}
+                                    {{ 'bg-[#18181B] border-[#27272A] text-[#E4E4E7]' if category == 'info' else '' }}">
+                                    <div class="flex items-center space-x-2.5">
+                                        <span class="w-2 h-2 rounded-full shrink-0
+                                            {{ 'bg-[#10B981]' if category == 'success' else '' }}
+                                            {{ 'bg-[#EF4444]' if category == 'error' else '' }}
+                                            {{ 'bg-[#F59E0B]' if category == 'warning' else '' }}
+                                            {{ 'bg-[#A1A1AA]' if category == 'info' else '' }}">
+                                        </span>
                                         <span>{{ message }}</span>
                                     </div>
                                 </div>
@@ -174,15 +364,202 @@
             </main>
         </div>
     </div>
+
+    <!-- ZERO-DATA-ENTRY GLOBAL MODAL -->
+    <div id="zero-data-entry-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="moru-card w-full max-w-xl p-6 space-y-4 border border-[#27272A] bg-[#121215] rounded-xl shadow-2xl">
+            <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+                <div class="flex items-center space-x-2.5">
+                    <div class="p-1.5 rounded bg-[#18181B] text-[#FAFAFA]">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-medium text-[#FAFAFA]">Zero-Data-Entry Lead Ingest</h3>
+                        <p class="text-[11px] text-[#71717A]">Paste raw message, voice transcription, or inquiry text</p>
+                    </div>
+                </div>
+                <button onclick="document.getElementById('zero-data-entry-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form id="zde-form" onsubmit="handleZdeSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-mono text-[#71717A] mb-1.5">Customer Message</label>
+                    <textarea id="zde-input" rows="4" required placeholder="e.g. 'Need 3BHK around 1.2 Crore in OMR Chennai, East facing, can visit Saturday morning. Name: Rahul Kumar 9840123456'"
+                              class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-3 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:outline-none focus:border-[#FAFAFA] transition font-mono"></textarea>
+                </div>
+
+                <div class="flex justify-between items-center pt-2">
+                    <span id="zde-loading" class="text-xs font-mono text-[#A1A1AA] hidden flex items-center gap-1.5">
+                        <i data-lucide="loader" class="w-3.5 h-3.5 animate-spin"></i> Extracting entities...
+                    </span>
+                    <div class="flex space-x-2 ml-auto">
+                        <button type="button" onclick="document.getElementById('zero-data-entry-modal').classList.add('hidden')" class="px-3.5 py-1.5 bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] text-xs rounded-lg">Cancel</button>
+                        <button type="submit" class="px-4 py-1.5 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] text-xs font-semibold rounded-lg transition">Extract Lead →</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Extracted Preview Card -->
+            <div id="zde-preview" class="hidden p-4 rounded-lg bg-[#09090B] border border-[#27272A] space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between text-[#FAFAFA] font-medium border-b border-[#27272A] pb-1.5">
+                    <span>Extracted Structured Entities</span>
+                    <span id="zde-confidence" class="text-[10px] px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">85% Confidence</span>
+                </div>
+                <div id="zde-tags" class="flex flex-wrap gap-1.5"></div>
+                <div class="pt-2 flex justify-end">
+                    <button id="zde-apply-btn" class="px-4 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold text-xs rounded-lg hover:bg-[#E4E4E7]">
+                        Create Lead Now →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GLOBAL COMMAND PALETTE (CTRL + K) -->
+    <div id="command-palette-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-start justify-center pt-24 p-4" onclick="if(event.target === this) closeCommandPalette()">
+        <div class="moru-card w-full max-w-xl bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl overflow-hidden">
+            <div class="flex items-center px-4 border-b border-[#27272A] bg-[#18181B]/50">
+                <i data-lucide="search" class="w-4 h-4 text-[#71717A] mr-3"></i>
+                <input id="command-palette-input" type="text" placeholder="Type a command or search (Leads, Projects, Bookings)..."
+                       oninput="handleCommandSearch(this.value)"
+                       class="w-full bg-transparent py-3.5 text-xs font-mono text-[#FAFAFA] placeholder-[#52525B] focus:outline-none">
+                <kbd class="text-[10px] bg-[#27272A] px-1.5 py-0.5 rounded text-[#71717A] font-mono border border-[#3F3F46]">ESC</kbd>
+            </div>
+            <div id="command-palette-results" class="p-2 max-h-80 overflow-y-auto space-y-1 text-xs">
+                <div class="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#71717A]">Quick Navigation</div>
+                <a href="{{ url_for('dashboard.index') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to My Day Dashboard</span>
+                </a>
+                <a href="{{ url_for('leads.list_leads') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="users" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to Leads & Customer 360</span>
+                </a>
+                <a href="{{ url_for('pipeline.kanban') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="kanban" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to Sales Pipeline Kanban</span>
+                </a>
+                <a href="{{ url_for('inventory.list_projects') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to Projects & Visual Tower Elevation</span>
+                </a>
+                <a href="{{ url_for('deal_room.list_deals') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="briefcase" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to Deal Rooms & Negotiations</span>
+                </a>
+                <a href="{{ url_for('bookings.list_bookings') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Go to Bookings & Collections</span>
+                </a>
+                <a href="{{ url_for('copilot.console') }}" class="flex items-center space-x-2.5 px-3 py-2 rounded-lg hover:bg-[#18181B] text-[#E4E4E7]">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                    <span>Open AI Sales Copilot</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
     {% else %}
         {% block auth_content %}{% endblock %}
     {% endif %}
 
     <script>
         lucide.createIcons();
-        document.body.addEventListener('htmx:afterSwap', function(evt) {
+        document.body.addEventListener('htmx:afterSwap', function() {
             lucide.createIcons();
         });
+
+        // Command Palette Keyboard Listener (Ctrl+K or Cmd+K)
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+            }
+            if (e.key === 'Escape') {
+                closeCommandPalette();
+                const zdeModal = document.getElementById('zero-data-entry-modal');
+                if (zdeModal) zdeModal.classList.add('hidden');
+            }
+        });
+
+        function openCommandPalette() {
+            const modal = document.getElementById('command-palette-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                document.getElementById('command-palette-input').focus();
+            }
+        }
+
+        function closeCommandPalette() {
+            const modal = document.getElementById('command-palette-modal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function handleCommandSearch(val) {
+            const results = document.getElementById('command-palette-results');
+            const q = val.toLowerCase().trim();
+            const items = results.querySelectorAll('a');
+            items.forEach(el => {
+                const text = el.innerText.toLowerCase();
+                el.style.display = text.includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        // Zero Data Entry Parser Client Script
+        let extractedData = null;
+        async function handleZdeSubmit(e) {
+            e.preventDefault();
+            const text = document.getElementById('zde-input').value;
+            const loading = document.getElementById('zde-loading');
+            const preview = document.getElementById('zde-preview');
+            const tagsContainer = document.getElementById('zde-tags');
+            
+            loading.classList.remove('hidden');
+            preview.classList.add('hidden');
+
+            try {
+                const res = await fetch('/leads/parse-enquiry', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({raw_text: text})
+                });
+                const data = await res.json();
+                extractedData = data;
+                
+                loading.classList.add('hidden');
+                preview.classList.remove('hidden');
+                
+                tagsContainer.innerHTML = '';
+                (data.extracted_tags || []).forEach(t => {
+                    const span = document.createElement('span');
+                    span.className = 'px-2 py-1 rounded bg-[#18181B] border border-[#27272A] text-[#E4E4E7] text-[11px]';
+                    span.innerText = t;
+                    tagsContainer.appendChild(span);
+                });
+
+                document.getElementById('zde-confidence').innerText = `${data.confidence}% Confidence`;
+                
+                document.getElementById('zde-apply-btn').onclick = () => {
+                    const params = new URLSearchParams();
+                    if (data.first_name) params.set('first_name', data.first_name);
+                    if (data.last_name) params.set('last_name', data.last_name);
+                    if (data.phone) params.set('phone', data.phone);
+                    if (data.email) params.set('email', data.email);
+                    if (data.configuration) params.set('preferred_configurations', data.configuration);
+                    if (data.budget_min) params.set('budget_min', data.budget_min);
+                    if (data.budget_max) params.set('budget_max', data.budget_max);
+                    if (data.facing) params.set('preferred_facing', data.facing);
+                    if (data.urgency) params.set('temperature', data.urgency);
+                    if (data.raw_text) params.set('notes', data.raw_text);
+                    window.location.href = `/leads/new?${params.toString()}`;
+                };
+            } catch (err) {
+                loading.classList.add('hidden');
+                alert("Error parsing message: " + err);
+            }
+        }
     </script>
     {% block scripts %}{% endblock %}
 </body>

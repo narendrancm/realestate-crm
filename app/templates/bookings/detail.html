@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}Booking #{{ booking.booking_number }} — Apex Real Estate OS{% endblock %}
+{% block header_title %}Milestones Ledger{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Top Overview Header -->
+    <div class="moru-card p-6 font-mono">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-xl font-semibold text-[#FAFAFA]">Booking #{{ booking.booking_number }}</h1>
+                    <span class="text-xs uppercase font-mono px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                        {{ booking.status }}
+                    </span>
+                </div>
+                <p class="text-xs text-[#71717A] mt-1 font-mono">
+                    Client: <a href="{{ url_for('leads.view_lead', id=booking.contact_id) }}" class="text-[#FAFAFA] hover:underline">{{ booking.contact.full_name if booking.contact else 'Client' }}</a> • 
+                    Unit: <strong class="text-[#FAFAFA]">{{ booking.unit.unit_number if booking.unit else 'N/A' }}</strong> ({{ booking.unit.project.name if booking.unit and booking.unit.project else '' }}) • 
+                    Plan: <span class="text-[#A1A1AA]">{{ booking.payment_plan_name }}</span>
+                </p>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="flex items-center space-x-4 text-right text-xs">
+                <div>
+                    <span class="text-[#71717A] block text-[10px] uppercase">Agreement</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">₹{{ "{:,.0f}".format(booking.total_agreement_value) }}</span>
+                </div>
+                <div class="border-l border-[#27272A] pl-4">
+                    <span class="text-[#71717A] block text-[10px] uppercase">Collected</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">₹{{ "{:,.0f}".format(booking.total_paid_amount) }}</span>
+                </div>
+                <div class="border-l border-[#27272A] pl-4">
+                    <span class="text-[#71717A] block text-[10px] uppercase">Outstanding</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">₹{{ "{:,.0f}".format(booking.outstanding_amount) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Milestone Payment Schedules Table -->
+    <div class="moru-card p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h2 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                <span>Construction Milestones & Payment Schedule</span>
+            </h2>
+            <button onclick="window.print()" class="px-3 py-1.5 bg-[#18181B] border border-[#27272A] hover:bg-[#202024] text-[#FAFAFA] font-mono text-xs rounded-lg flex items-center gap-1.5 transition">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Print Schedule</span>
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs font-mono">
+                <thead>
+                    <tr>
+                        <th class="px-4 py-3">Milestone Stage</th>
+                        <th class="px-4 py-3">Due Date</th>
+                        <th class="px-4 py-3">Amount Due</th>
+                        <th class="px-4 py-3">Paid Amount</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">Receipt / Ref</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% for ps in payment_schedules %}
+                        <tr class="hover:bg-[#18181B]/50 transition">
+                            
+                            <td class="px-4 py-3.5 font-medium text-[#FAFAFA]">
+                                {{ ps.milestone_name }}
+                            </td>
+
+                            <td class="px-4 py-3.5 text-[#71717A]">
+                                {{ ps.due_date.strftime('%b %d, %Y') }}
+                                {% if ps.is_overdue %}
+                                    <span class="text-[10px] text-[#EF4444] block font-mono">⚠️ Overdue</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="px-4 py-3.5 text-[#FAFAFA]">
+                                ₹{{ "{:,.0f}".format(ps.amount) }}
+                            </td>
+
+                            <td class="px-4 py-3.5 font-medium text-[#FAFAFA]">
+                                ₹{{ "{:,.0f}".format(ps.paid_amount) }}
+                            </td>
+
+                            <td class="px-4 py-3.5">
+                                <span class="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A] uppercase">
+                                    <span class="w-1.5 h-1.5 rounded-full mr-1.5
+                                        {{ 'bg-[#10B981]' if ps.status == 'received' else '' }}
+                                        {{ 'bg-[#EF4444]' if ps.is_overdue else '' }}
+                                        {{ 'bg-[#3B82F6]' if ps.status == 'upcoming' and not ps.is_overdue else '' }}
+                                        {{ 'bg-[#71717A]' if ps.status == 'pending' and not ps.is_overdue else '' }}">
+                                    </span>
+                                    {{ 'OVERDUE' if ps.is_overdue else ps.status.upper() }}
+                                </span>
+                            </td>
+
+                            <td class="px-4 py-3.5 text-[11px] text-[#71717A]">
+                                {% if ps.receipt_number %}
+                                    <span class="text-[#FAFAFA] block">{{ ps.receipt_number }}</span>
+                                    <span class="text-[10px] text-[#71717A] capitalize">{{ ps.payment_method.replace('_', ' ') if ps.payment_method else '' }}</span>
+                                {% else %}
+                                    <span class="text-[#52525B]">—</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="px-4 py-3.5 text-right">
+                                {% if ps.status != 'received' %}
+                                    <button onclick="openRecordPaymentModal('{{ ps.id }}', '{{ ps.milestone_name }}', '{{ ps.amount - ps.paid_amount }}')"
+                                            class="px-3 py-1 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold rounded-md text-xs transition">
+                                        Record Payment →
+                                    </button>
+                                {% else %}
+                                    <span class="text-[#A1A1AA] text-[11px] font-medium">✓ Cleared</span>
+                                {% endif %}
+                            </td>
+
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- RECORD PAYMENT MODAL -->
+<div id="record-payment-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="moru-card w-full max-w-md p-6 space-y-4 bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl font-mono text-xs">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h3 class="text-sm font-medium text-[#FAFAFA]">Record Payment: <span id="payment-milestone-name" class="text-[#FAFAFA] underline"></span></h3>
+            <button onclick="document.getElementById('record-payment-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form id="record-payment-form" method="POST" class="space-y-3.5">
+            <div>
+                <label class="block text-[#71717A] mb-1">Amount Received (₹) *</label>
+                <input type="number" id="payment-amount-input" name="paid_amount" required
+                       class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] font-semibold focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1">Payment Method</label>
+                <select name="payment_method" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                    {% for pm in payment_methods %}
+                        <option value="{{ pm }}">{{ pm.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1">Bank Reference / UTR #</label>
+                <input type="text" name="transaction_reference" placeholder="e.g. UTR-HDFC-99182390"
+                       class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1">Notes / Remarks</label>
+                <textarea name="notes" rows="2" placeholder="Cheque clearance notes..."
+                          class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="document.getElementById('record-payment-modal').classList.add('hidden')" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] rounded-lg hover:text-[#FAFAFA]">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">Generate Receipt →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openRecordPaymentModal(psId, milestoneName, dueAmount) {
+        document.getElementById('payment-milestone-name').innerText = milestoneName;
+        document.getElementById('payment-amount-input').value = dueAmount;
+        document.getElementById('record-payment-form').action = `/bookings/{{ booking.id }}/payments/${psId}/record`;
+        document.getElementById('record-payment-modal').classList.remove('hidden');
+    }
+</script>
+{% endblock %}
+

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Logs — Apex Real Estate OS{% endblock %}
+{% block header_title %}Enterprise Audit Trail{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto font-mono text-xs">
+
+    <div class="moru-card p-6 flex items-center justify-between">
+        <div>
+            <h1 class="text-sm font-semibold text-[#FAFAFA] flex items-center gap-2">
+                <i data-lucide="shield" class="w-4 h-4 text-[#71717A]"></i>
+                <span>Enterprise Audit Trail & Compliance</span>
+            </h1>
+            <p class="text-[11px] text-[#71717A] mt-0.5">Immutable tracking of stage transitions, unit holds, bookings, and discount approvals</p>
+        </div>
+        <a href="{{ url_for('team.list_team') }}" class="text-xs text-[#FAFAFA] hover:underline">← Back to Team</a>
+    </div>
+
+    <!-- Audit Logs Table -->
+    <div class="moru-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3">Timestamp</th>
+                        <th class="px-5 py-3">Action</th>
+                        <th class="px-5 py-3">Entity</th>
+                        <th class="px-5 py-3">Actor / User</th>
+                        <th class="px-5 py-3">Audit Summary</th>
+                        <th class="px-5 py-3">IP Address</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% if logs %}
+                        {% for l in logs %}
+                            <tr class="hover:bg-[#18181B]/50 transition">
+                                <td class="px-5 py-3.5 text-[#71717A] text-[11px]">
+                                    {{ l.timestamp.strftime('%b %d, %Y %I:%M:%S %p') }}
+                                </td>
+
+                                <td class="px-5 py-3.5">
+                                    <span class="px-2 py-0.5 rounded text-[10px] uppercase font-mono bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                                        {{ l.action.replace('_', ' ') }}
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-3.5 font-medium text-[#FAFAFA]">
+                                    {{ l.entity_type }} #{{ l.entity_id or '—' }}
+                                </td>
+
+                                <td class="px-5 py-3.5 text-[#FAFAFA]">
+                                    {{ l.user.full_name if l.user else 'System / Auto' }}
+                                </td>
+
+                                <td class="px-5 py-3.5 text-[11px] text-[#A1A1AA]">
+                                    {{ l.description or (l.new_values|string if l.new_values else '—') }}
+                                </td>
+
+                                <td class="px-5 py-3.5 text-[10px] text-[#71717A]">
+                                    {{ l.ip_address or '127.0.0.1' }}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="px-5 py-12 text-center text-[#71717A]">
+                                No audit events logged yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

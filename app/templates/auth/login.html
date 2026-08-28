@@ -1,91 +1,99 @@
 {% extends "base.html" %}
 
-{% block title %}Sign In — Apex Real Estate CRM{% endblock %}
+{% block title %}Sign In — Apex Real Estate OS{% endblock %}
 
 {% block auth_content %}
-<div class="min-h-screen bg-zinc-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
-    <!-- Subtle ASCII/Grid overlay background -->
-    <div class="absolute inset-0 bg-[radial-gradient(#27272a_1px,transparent_1px)] [background-size:16px_16px] opacity-40 pointer-events-none"></div>
+<div class="min-h-screen bg-[#09090B] flex flex-col justify-center items-center p-6 relative overflow-hidden font-mono">
 
-    <div class="sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div class="w-12 h-12 rounded-lg bg-zinc-100 text-zinc-950 flex items-center justify-center font-mono font-bold text-xl mx-auto shadow-2xl">
-            CRM
+    <div class="w-full max-w-sm space-y-6 relative z-10">
+        
+        <!-- Header -->
+        <div class="text-center space-y-2">
+            <div class="w-10 h-10 rounded-lg bg-[#FAFAFA] text-[#09090B] flex items-center justify-center font-bold text-sm mx-auto shadow-sm">
+                AP
+            </div>
+            <h1 class="text-lg font-semibold tracking-tight text-[#FAFAFA]">Apex Real Estate OS</h1>
+            <p class="text-xs text-[#71717A]">AI-Native Real Estate Sales Operating System</p>
         </div>
-        <h2 class="mt-4 text-center text-2xl font-bold tracking-tight text-zinc-100 font-mono">
-            APEX REAL ESTATE CRM
-        </h2>
-        <p class="mt-1 text-center text-xs font-mono text-zinc-500 uppercase tracking-widest">
-            AUTHENTICATION PORTAL
-        </p>
-    </div>
 
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div class="bg-zinc-900/90 border border-zinc-800 py-8 px-6 shadow-2xl rounded-xl backdrop-blur sm:px-10">
+        <!-- Login Card -->
+        <div class="moru-card p-6 space-y-5 bg-[#121215] border border-[#27272A] shadow-xl">
             
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    <div class="mb-4 space-y-2">
-                        {% for category, message in messages %}
-                            <div class="px-3 py-2 rounded text-xs font-mono border bg-red-950/70 border-red-800 text-red-200">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    </div>
+                    {% for category, message in messages %}
+                        <div class="p-3 rounded-lg text-xs border font-mono
+                            {{ 'bg-[#121215] border-[#10B981]/50 text-[#FAFAFA]' if category == 'success' else '' }}
+                            {{ 'bg-[#121215] border-[#EF4444]/50 text-[#EF4444]' if category == 'error' else '' }}
+                            {{ 'bg-[#121215] border-[#27272A] text-[#A1A1AA]' if category == 'info' else '' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
                 {% endif %}
             {% endwith %}
 
-            <form class="space-y-6" action="{{ url_for('auth.login') }}" method="POST">
+            <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-3.5 text-xs">
                 <div>
-                    <label for="email" class="block text-xs font-mono uppercase tracking-wider text-zinc-400">
-                        Agent / User Email
+                    <label class="block text-[#71717A] mb-1 uppercase text-[10px]">Email Address</label>
+                    <input type="email" name="email" required placeholder="agent@apex.com"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none transition">
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-[#71717A] uppercase text-[10px]">Password</label>
+                    </div>
+                    <input type="password" name="password" required placeholder="••••••••••••"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none transition">
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] pt-1">
+                    <label class="flex items-center space-x-2 text-[#71717A] cursor-pointer">
+                        <input type="checkbox" name="remember" class="rounded bg-[#09090B] border-[#27272A] text-[#FAFAFA] focus:ring-0">
+                        <span>Remember Me</span>
                     </label>
-                    <div class="mt-1">
-                        <input id="email" name="email" type="email" autocomplete="email" required
-                               placeholder="agent@apex.com"
-                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3.5 py-2.5 text-zinc-100 text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-100 focus:ring-1 focus:ring-zinc-100 transition">
-                    </div>
                 </div>
 
-                <div>
-                    <label for="password" class="block text-xs font-mono uppercase tracking-wider text-zinc-400">
-                        Password
-                    </label>
-                    <div class="mt-1">
-                        <input id="password" name="password" type="password" autocomplete="current-password" required
-                               placeholder="••••••••••••"
-                               class="w-full bg-zinc-950 border border-zinc-800 rounded-md px-3.5 py-2.5 text-zinc-100 text-sm font-mono placeholder-zinc-600 focus:outline-none focus:border-zinc-100 focus:ring-1 focus:ring-zinc-100 transition">
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <input id="remember" name="remember" type="checkbox"
-                               class="h-4 w-4 bg-zinc-950 border-zinc-800 rounded text-zinc-100 focus:ring-zinc-100 focus:ring-offset-zinc-900">
-                        <label for="remember" class="ml-2 block text-xs font-mono text-zinc-400">
-                            Remember session
-                        </label>
-                    </div>
-                </div>
-
-                <div>
-                    <button type="submit"
-                            class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-mono font-semibold text-zinc-950 bg-zinc-100 hover:bg-zinc-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-zinc-100 transition">
-                        ENTER PORTAL →
-                    </button>
-                </div>
+                <button type="submit" class="w-full py-2.5 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold text-xs rounded-lg transition shadow-sm">
+                    Sign In to Workspace →
+                </button>
             </form>
 
-            <div class="mt-6 border-t border-zinc-800 pt-4 text-center space-y-2">
-                <p class="text-xs font-mono text-zinc-400">
-                    New Agent or Broker? 
-                    <a href="{{ url_for('auth.register') }}" class="font-bold text-zinc-100 hover:underline">Register Account Here →</a>
-                </p>
-                <p class="text-[11px] font-mono text-zinc-500">
-                    Demo credentials: <code class="text-zinc-300">admin@apex.com</code> / <code class="text-zinc-300">AdminPass123!</code>
-                </p>
+            <!-- 1-Click Demo Persona Switcher -->
+            <div class="pt-3.5 border-t border-[#27272A] space-y-2">
+                <span class="text-[10px] text-[#71717A] uppercase tracking-wider block font-semibold text-center">1-Click Demo Personas:</span>
+                <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+                    <a href="{{ url_for('auth.quick_login', role_name='admin') }}" class="py-1.5 text-center rounded-lg bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition">
+                        Admin
+                    </a>
+                    <a href="{{ url_for('auth.quick_login', role_name='sales_manager') }}" class="py-1.5 text-center rounded-lg bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition">
+                        Manager
+                    </a>
+                    <a href="{{ url_for('auth.quick_login', role_name='sales_executive') }}" class="py-1.5 text-center rounded-lg bg-[#09090B] hover:bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition">
+                        Sales Rep
+                    </a>
+                </div>
+            </div>
+
+            <div class="text-center pt-1">
+                <a href="{{ url_for('auth.register') }}" class="text-xs text-[#71717A] hover:text-[#FAFAFA] transition">
+                    Register a new organization →
+                </a>
             </div>
 
         </div>
+
+        <!-- Trust Footer -->
+        <div class="text-center text-[10px] text-[#52525B] space-x-3">
+            <a href="{{ url_for('legal.privacy') }}" class="hover:text-[#A1A1AA]">Privacy</a>
+            <span>•</span>
+            <a href="{{ url_for('legal.terms') }}" class="hover:text-[#A1A1AA]">Terms</a>
+            <span>•</span>
+            <a href="{{ url_for('legal.trust') }}" class="hover:text-[#A1A1AA]">Security</a>
+        </div>
+
     </div>
+
 </div>
 {% endblock %}
+

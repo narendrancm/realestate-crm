@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Terms of Service — Apex Real Estate CRM{% endblock %}
+{% block header_title %}Terms & Conditions of Service{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6 font-mono text-xs text-zinc-300">
+    <div class="crm-card p-8 space-y-6">
+        <div>
+            <h1 class="text-xl font-bold text-zinc-100">Terms & Conditions of Service</h1>
+            <p class="text-zinc-500 text-[11px] mt-1">Real Estate Developer & Broker SaaS Agreement</p>
+        </div>
+
+        <div class="space-y-4 leading-relaxed">
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">1. Platform Scope & Real Estate CRM Services</h2>
+            <p>Apex Real Estate OS provides enterprise inventory tracking, visual tower management, automated lead assignment, discount negotiation governance, and milestone payment schedules for licensed property developers, builders, and channel partners.</p>
+
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">2. Role-Based Access & Security Obligations</h2>
+            <p>Each organization is responsible for maintaining appropriate role assignments across Super Admin, Sales Manager, Sales Executive, Telecaller, Finance, and Channel Partner accounts. Unauthorized sharing of credentials is strictly prohibited.</p>
+
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">3. Regulatory & RERA Compliance</h2>
+            <p>Users must ensure all listed projects, carpet areas, RERA registration numbers, and cost sheets comply with local real estate regulatory authorities.</p>
+        </div>
+
+        <div class="pt-4 border-t border-zinc-800 flex justify-between items-center text-[11px] text-zinc-500">
+            <span>Apex Real Estate OS</span>
+            <a href="{{ url_for('dashboard.index') }}" class="text-emerald-400 hover:underline">← Back to CRM</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

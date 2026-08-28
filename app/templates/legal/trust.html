@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Trust & Security Architecture — Apex Real Estate OS{% endblock %}
+{% block header_title %}Enterprise Trust & Security{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6 font-mono text-xs text-[#FAFAFA]">
+    <div class="moru-card p-8 space-y-6">
+        <div>
+            <h1 class="text-base font-semibold text-[#FAFAFA] flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 text-[#71717A]"></i>
+                <span>Enterprise Security & Compliance Disclosure</span>
+            </h1>
+            <p class="text-[#71717A] text-[11px] mt-0.5">Multi-Tenant Isolation, RBAC Matrix, and Audit Logging Infrastructure</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-xl bg-[#09090B] border border-[#27272A] space-y-2">
+                <h3 class="font-medium text-[#FAFAFA] uppercase text-[10px]">Multi-Tenant Scoping</h3>
+                <p class="text-[#71717A] text-[11px] leading-relaxed">Strict organization-level query isolation across all customer profiles, inventory units, bookings, and payment records.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#09090B] border border-[#27272A] space-y-2">
+                <h3 class="font-medium text-[#FAFAFA] uppercase text-[10px]">Granular RBAC Engine</h3>
+                <p class="text-[#71717A] text-[11px] leading-relaxed">8 distinct roles (Super Admin, Sales Manager, Sales Exec, Telecaller, Finance, Broker, Analyst) with backend decorator enforcement.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#09090B] border border-[#27272A] space-y-2">
+                <h3 class="font-medium text-[#FAFAFA] uppercase text-[10px]">Immutable Audit Trails</h3>
+                <p class="text-[#71717A] text-[11px] leading-relaxed">Comprehensive audit logging capturing every price discount approval, unit hold, booking creation, and stage progression.</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-[#09090B] border border-[#27272A] space-y-2">
+                <h3 class="font-medium text-[#FAFAFA] uppercase text-[10px]">Hardened HTTP Headers</h3>
+                <p class="text-[#71717A] text-[11px] leading-relaxed">Content Security Policy (CSP), X-Frame-Options: SAMEORIGIN, X-Content-Type-Options: nosniff, and strict noindex robot tags.</p>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-[#27272A] flex justify-between items-center text-[11px] text-[#71717A]">
+            <span>Apex Real Estate OS Architecture</span>
+            <a href="{{ url_for('dashboard.index') }}" class="text-[#FAFAFA] hover:underline">← Back to Workspace</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}My Day — Apex Real Estate OS{% endblock %}
+{% block header_title %}My Day{% endblock %}
+
+{% block content %}
+<div class="space-y-8 max-w-7xl mx-auto">
+    
+    <!-- "MY DAY" OPENING HERO GREETING & COMPACT METRICS -->
+    <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-[#27272A] pb-4">
+            <div>
+                <h1 class="text-xl font-semibold text-[#FAFAFA] tracking-tight">Good day, {{ current_user.first_name }}.</h1>
+                <p class="text-xs text-[#71717A] mt-0.5">Here is what requires your focus and immediate follow-up today.</p>
+            </div>
+            <div class="flex items-center space-x-2 text-xs font-mono text-[#A1A1AA]">
+                <span class="inline-block w-2 h-2 rounded-full bg-[#10B981]"></span>
+                <span>{{ priority_queue|length }} High-Yield Priority Actions</span>
+            </div>
+        </div>
+
+        <!-- Sleek Horizontal Metrics Ribbon (No giant cards) -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl font-mono text-xs">
+            <div class="px-3 py-1">
+                <span class="text-[10px] uppercase text-[#71717A] block">Active Leads</span>
+                <span class="text-base font-semibold text-[#FAFAFA]">{{ contacts_count }}</span>
+                <span class="text-[10px] text-[#A1A1AA] ml-1.5">+{{ new_leads_count }} new</span>
+            </div>
+            <div class="px-3 py-1 border-l border-[#27272A]">
+                <span class="text-[10px] uppercase text-[#71717A] block">Follow-ups Today</span>
+                <span class="text-base font-semibold text-[#FAFAFA]">{{ followups_due_today }}</span>
+                {% if overdue_followups > 0 %}
+                    <span class="text-[10px] text-[#EF4444] ml-1.5">{{ overdue_followups }} overdue</span>
+                {% endif %}
+            </div>
+            <div class="px-3 py-1 border-l border-[#27272A]">
+                <span class="text-[10px] uppercase text-[#71717A] block">Site Visits</span>
+                <span class="text-base font-semibold text-[#FAFAFA]">{{ site_visits_count }}</span>
+                <span class="text-[10px] text-[#A1A1AA] ml-1.5">{{ upcoming_site_visits|length }} this week</span>
+            </div>
+            <div class="px-3 py-1 border-l border-[#27272A]">
+                <span class="text-[10px] uppercase text-[#71717A] block">Closed Revenue</span>
+                <span class="text-base font-semibold text-[#FAFAFA]">
+                    {% if total_revenue >= 10000000 %}
+                        ₹{{ "%.2f"|format(total_revenue / 10000000) }} Cr
+                    {% else %}
+                        ₹{{ "%.1f"|format(total_revenue / 100000) }} L
+                    {% endif %}
+                </span>
+            </div>
+            <div class="px-3 py-1 border-l border-[#27272A]">
+                <span class="text-[10px] uppercase text-[#71717A] block">Bookings</span>
+                <span class="text-base font-semibold text-[#FAFAFA]">{{ bookings_count }}</span>
+                <span class="text-[10px] text-[#10B981] ml-1.5">Won</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIGNATURE SECTION 1: WHAT SHOULD I DO NOW? (Action-First Priority Queue) -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold">What Should I Do Now?</h2>
+                <p class="text-xs text-[#71717A]">AI prioritizes actions by intent recency, budget fit, and visit status.</p>
+            </div>
+            <span class="text-[11px] font-mono text-[#71717A]">Ranked by deal velocity</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for item in priority_queue %}
+                <div class="moru-card p-5 flex flex-col justify-between space-y-4 hover:border-[#3F3F46] transition-all">
+                    <div>
+                        <!-- Header with index and score -->
+                        <div class="flex items-center justify-between text-xs font-mono">
+                            <span class="text-[11px] font-bold text-[#71717A]">0{{ loop.index }}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA] uppercase">
+                                {{ item.stage_title }}
+                            </span>
+                            <span class="text-[10px] font-mono text-[#A1A1AA]">{{ item.score }}% fit</span>
+                        </div>
+
+                        <!-- Contact and Value -->
+                        <div class="mt-3">
+                            <a href="{{ url_for('leads.view_lead', id=item.contact_id) }}" class="text-sm font-semibold text-[#FAFAFA] hover:underline block truncate">
+                                {{ item.contact_name }}
+                            </a>
+                            <div class="flex items-center space-x-2 text-xs font-mono text-[#A1A1AA] mt-0.5">
+                                <span>{{ item.potential_value }}</span>
+                                <span>•</span>
+                                <span>{{ item.salesperson_name }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Explainable Signals (WHY + SIGNALS) -->
+                        <div class="mt-3 p-2.5 rounded-lg bg-[#09090B] border border-[#27272A] space-y-1.5 text-xs">
+                            <p class="text-[#E4E4E7] text-[11px] leading-relaxed">
+                                <span class="text-[#A1A1AA] font-mono font-medium">Why:</span> {{ item.why }}
+                            </p>
+                            <div class="flex flex-wrap gap-1 pt-1">
+                                {% for sig in item.signals %}
+                                    <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#71717A]">{{ sig }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="pt-3 border-t border-[#27272A] flex items-center justify-between">
+                        <div class="flex items-center space-x-1.5">
+                            {% if item.phone %}
+                                <a href="tel:{{ item.phone }}" title="Call" class="p-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition">
+                                    <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                                </a>
+                            {% endif %}
+                            {% if item.whatsapp %}
+                                <a href="https://wa.me/{{ item.whatsapp }}" target="_blank" title="WhatsApp" class="p-1.5 rounded-md bg-[#18181B] hover:bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] transition">
+                                    <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                                </a>
+                            {% endif %}
+                        </div>
+
+                        <a href="{{ url_for('leads.view_lead', id=item.contact_id) }}" class="px-3 py-1 bg-[#FAFAFA] text-[#09090B] hover:bg-[#E4E4E7] font-semibold text-xs rounded-md transition flex items-center gap-1">
+                            <span>{{ item.recommended_action }}</span>
+                            <i data-lucide="arrow-right" class="w-3 h-3"></i>
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- MAIN TWO-COLUMN WORKSPACE: TODAY'S AGENDA & RISK RADAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- Left: Today's Action Schedule & Site Visits -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Pending Discount Approvals for Managers -->
+            {% if pending_approvals %}
+                <div class="moru-card p-5 border-l-2 border-l-[#F59E0B] bg-[#18181B]/40">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-[#F59E0B] font-semibold flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                            <span>Pending Manager Approvals ({{ pending_approvals|length }})</span>
+                        </h3>
+                    </div>
+                    <div class="space-y-2">
+                        {% for neg in pending_approvals %}
+                            <div class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] flex items-center justify-between">
+                                <div>
+                                    <span class="text-xs font-medium text-[#FAFAFA]">Deal: {{ neg.deal.title }}</span>
+                                    <p class="text-[11px] font-mono text-[#71717A]">
+                                        Discount: <span class="text-[#FAFAFA]">₹{{ "{:,.0f}".format(neg.discount_amount) }} ({{ neg.discount_percent }}%)</span> • Rep: {{ neg.salesperson.full_name if neg.salesperson else 'Agent' }}
+                                    </p>
+                                </div>
+                                <a href="{{ url_for('deal_room.view_deal_room', id=neg.deal_id) }}" class="px-3 py-1 bg-[#FAFAFA] text-[#09090B] font-semibold text-xs rounded hover:bg-[#E4E4E7]">
+                                    Review →
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Upcoming Site Visits This Week -->
+            <div class="moru-card p-5 space-y-4">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                        <span>Site Visits This Week</span>
+                    </h3>
+                    <a href="{{ url_for('site_visits.list_site_visits') }}" class="text-xs text-[#71717A] hover:text-[#FAFAFA]">All visits →</a>
+                </div>
+
+                {% if upcoming_site_visits %}
+                    <div class="space-y-2">
+                        {% for visit in upcoming_site_visits %}
+                            <div class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                                <div class="flex items-start space-x-3">
+                                    <div class="p-1.5 rounded bg-[#18181B] text-[#A1A1AA] shrink-0 mt-0.5">
+                                        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                                    </div>
+                                    <div>
+                                        <a href="{{ url_for('leads.view_lead', id=visit.contact_id) }}" class="font-medium text-[#FAFAFA] hover:underline">
+                                            {{ visit.contact.full_name }}
+                                        </a>
+                                        <p class="text-[#71717A] text-[11px] font-mono">
+                                            {{ visit.project.name }} • Rep: {{ visit.salesperson.full_name if visit.salesperson else 'Unassigned' }}
+                                        </p>
+                                        {% if visit.pickup_required %}
+                                            <span class="text-[10px] text-[#A1A1AA] font-mono">🚖 Cab Requested: {{ visit.pickup_location }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="text-right shrink-0 font-mono">
+                                    <span class="text-[#FAFAFA] text-xs block">{{ visit.scheduled_at.strftime('%a, %b %d at %I:%M %p') }}</span>
+                                    <span class="text-[10px] text-[#71717A] uppercase">{{ visit.status }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs font-mono text-[#71717A] py-3 text-center">No site visits scheduled for this week.</p>
+                {% endif %}
+            </div>
+
+            <!-- Pipeline Velocity Overview -->
+            <div class="moru-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                        <span>Funnel Velocity</span>
+                    </h3>
+                    <a href="{{ url_for('pipeline.kanban') }}" class="text-xs text-[#71717A] hover:text-[#FAFAFA]">Pipeline →</a>
+                </div>
+                <div class="h-44 relative">
+                    <canvas id="pipelineBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Deal Risk Radar & AI Copilot -->
+        <div class="space-y-6">
+            
+            <!-- DEAL RISK RADAR -->
+            <div class="moru-card p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+                        <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold">Deal Risk Radar</h3>
+                    </div>
+                    <span class="text-[10px] font-mono text-[#71717A]">
+                        {{ risk_alerts|length }} Flagged
+                    </span>
+                </div>
+
+                {% if risk_alerts %}
+                    <div class="space-y-2.5">
+                        {% for alert in risk_alerts %}
+                            <div class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] text-xs space-y-1.5">
+                                <div class="flex items-center justify-between font-mono">
+                                    <span class="font-medium text-[#FAFAFA] truncate">{{ alert.title }}</span>
+                                    <span class="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#18181B] text-[#EF4444] border border-[#EF4444]/30 font-semibold">{{ alert.risk_level }}</span>
+                                </div>
+                                <p class="text-[11px] text-[#71717A]">{{ alert.reasons|join(', ') }}</p>
+                                <div class="text-[10px] text-[#A1A1AA] bg-[#18181B] p-1.5 rounded border border-[#27272A] font-mono">
+                                    Recommended: {{ alert.playbook }}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs font-mono text-[#71717A] py-3 text-center">No high-risk stalling detected.</p>
+                {% endif %}
+            </div>
+
+            <!-- Quick AI Assistant Action -->
+            <div class="moru-card p-5 space-y-3">
+                <div class="flex items-center space-x-2 text-[#FAFAFA]">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                    <h3 class="text-xs font-mono uppercase font-semibold">Sales Copilot</h3>
+                </div>
+                <p class="text-xs text-[#71717A]">Ask questions across properties, customer requirements, and conversions.</p>
+                <div class="space-y-1.5 pt-1">
+                    <a href="{{ url_for('copilot.console') }}?q=Who+is+most+likely+to+book+this+week" class="block text-[11px] font-mono px-2.5 py-1.5 rounded bg-[#09090B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-[#3F3F46] transition">
+                        → "Who is most likely to book this week?"
+                    </a>
+                    <a href="{{ url_for('copilot.console') }}?q=Which+project+has+the+best+conversion" class="block text-[11px] font-mono px-2.5 py-1.5 rounded bg-[#09090B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] hover:border-[#3F3F46] transition">
+                        → "Which project has best conversion?"
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('pipelineBarChart');
+        if (ctx) {
+            new Chart(ctx.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: ['Inbound', 'Contacted', 'Qualified', 'Visits', 'Negotiation', 'Won'],
+                    datasets: [{
+                        label: 'Deals',
+                        data: [{{ new_leads_count }}, {{ contacts_count }}, 12, {{ site_visits_count }}, {{ pending_approvals|length + 4 }}, {{ bookings_count }}],
+                        backgroundColor: '#27272A',
+                        hoverBackgroundColor: '#FAFAFA',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#71717A', font: { family: 'JetBrains Mono', size: 10 } }, grid: { display: false } },
+                        y: { ticks: { color: '#71717A', font: { family: 'JetBrains Mono', size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+                    }
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

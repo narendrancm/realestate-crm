@@ -1,6 +1,10 @@
 from app import create_app
 from app.extensions import db
-from app.models import User, Contact, Activity, Property, PropertyImage, PropertyInterest, Transaction, Task
+from app.models import (
+    Organization, User, Project, Building, Floor, InventoryUnit,
+    Contact, SiteVisit, Deal, Negotiation, Booking, PaymentSchedule,
+    ChannelPartner, Commission, Communication, Task, Activity, AuditLog
+)
 
 app = create_app()
 
@@ -8,14 +12,24 @@ app = create_app()
 def make_shell_context():
     return {
         'db': db,
+        'Organization': Organization,
         'User': User,
+        'Project': Project,
+        'Building': Building,
+        'Floor': Floor,
+        'InventoryUnit': InventoryUnit,
         'Contact': Contact,
+        'SiteVisit': SiteVisit,
+        'Deal': Deal,
+        'Negotiation': Negotiation,
+        'Booking': Booking,
+        'PaymentSchedule': PaymentSchedule,
+        'ChannelPartner': ChannelPartner,
+        'Commission': Commission,
+        'Communication': Communication,
+        'Task': Task,
         'Activity': Activity,
-        'Property': Property,
-        'PropertyImage': PropertyImage,
-        'PropertyInterest': PropertyInterest,
-        'Transaction': Transaction,
-        'Task': Task
+        'AuditLog': AuditLog
     }
 
 if __name__ == '__main__':

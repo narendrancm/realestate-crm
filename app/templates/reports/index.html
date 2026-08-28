@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Sales Analytics & Reports — Apex Real Estate OS{% endblock %}
+{% block header_title %}Analytics & Intelligence Reports{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto font-mono">
+
+    <!-- Executive Revenue & Pipeline Overview Ribbon -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl text-xs">
+        <div class="px-3 py-1">
+            <span class="text-[10px] uppercase text-[#71717A] block">Total Inbound Leads</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">{{ total_leads }}</div>
+            <p class="text-[10px] text-[#71717A] mt-0.5">Across digital & direct channels</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Active Pipeline</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "%.2f"|format(total_pipeline_val / 10000000) }} Cr
+            </div>
+            <p class="text-[10px] text-[#71717A] mt-0.5">Weighted late-stage opportunities</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Booked Revenue</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "%.2f"|format(total_booked_rev / 10000000) }} Cr
+            </div>
+            <p class="text-[10px] text-[#10B981] mt-0.5">Confirmed agreements</p>
+        </div>
+    </div>
+
+    <!-- Export Action Bar -->
+    <div class="moru-card p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <span class="text-[#A1A1AA] font-semibold text-[11px] uppercase tracking-wider">Compliance & Portfolio Exports:</span>
+        <div class="flex items-center space-x-2">
+            <a href="{{ url_for('reports.export_csv', report_type='leads') }}" class="px-3 py-1.5 bg-[#18181B] border border-[#27272A] hover:bg-[#202024] text-[#FAFAFA] rounded-lg flex items-center gap-1.5 transition text-xs">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#71717A]"></i> Leads CSV
+            </a>
+            <a href="{{ url_for('reports.export_csv', report_type='bookings') }}" class="px-3 py-1.5 bg-[#18181B] border border-[#27272A] hover:bg-[#202024] text-[#FAFAFA] rounded-lg flex items-center gap-1.5 transition text-xs">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#71717A]"></i> Bookings CSV
+            </a>
+            <a href="{{ url_for('reports.export_csv', report_type='inventory') }}" class="px-3 py-1.5 bg-[#18181B] border border-[#27272A] hover:bg-[#202024] text-[#FAFAFA] rounded-lg flex items-center gap-1.5 transition text-xs">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-[#71717A]"></i> Inventory CSV
+            </a>
+        </div>
+    </div>
+
+    <!-- Funnel Conversion & Source Attribution -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 text-xs">
+        
+        <!-- Lead Funnel Conversion -->
+        <div class="moru-card p-6 space-y-4">
+            <h2 class="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider border-b border-[#27272A] pb-2 flex items-center gap-2">
+                <i data-lucide="filter" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                <span>Lifecycle Funnel Velocity</span>
+            </h2>
+            <div class="space-y-3">
+                {% for f in funnel_data %}
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-[#FAFAFA] font-medium">{{ f.stage }}</span>
+                            <span class="text-[#71717A]">{{ f.count }} leads ({{ f.percent }}%)</span>
+                        </div>
+                        <div class="w-full bg-[#09090B] h-1.5 rounded-full overflow-hidden border border-[#27272A]">
+                            <div class="bg-[#FAFAFA] h-full rounded-full" style="width: {{ f.percent }}%;"></div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Marketing Source ROI -->
+        <div class="moru-card p-6 space-y-4">
+            <h2 class="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider border-b border-[#27272A] pb-2 flex items-center gap-2">
+                <i data-lucide="pie-chart" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                <span>Lead Source Attribution</span>
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="moru-table w-full text-left text-xs">
+                    <thead>
+                        <tr>
+                            <th class="py-2.5 px-3">Source</th>
+                            <th class="py-2.5 px-3 text-center">Inbound</th>
+                            <th class="py-2.5 px-3 text-center">Won</th>
+                            <th class="py-2.5 px-3 text-right">Conv. Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#27272A]">
+                        {% for s in source_stats %}
+                            <tr>
+                                <td class="py-2 px-3 font-medium text-[#FAFAFA]">{{ s.source }}</td>
+                                <td class="py-2 px-3 text-center text-[#A1A1AA]">{{ s.leads }}</td>
+                                <td class="py-2 px-3 text-center text-[#FAFAFA] font-medium">{{ s.won }}</td>
+                                <td class="py-2 px-3 text-right font-medium text-[#FAFAFA]">{{ s.conversion_rate }}%</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Salesperson Performance Leaderboard -->
+    <div class="moru-card p-6 space-y-4 text-xs">
+        <h2 class="text-xs font-semibold text-[#A1A1AA] uppercase tracking-wider border-b border-[#27272A] pb-2 flex items-center gap-2">
+            <i data-lucide="trophy" class="w-3.5 h-3.5 text-[#71717A]"></i>
+            <span>Sales Representative Performance</span>
+        </h2>
+
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs">
+                <thead>
+                    <tr>
+                        <th class="py-2.5 px-3">Salesperson</th>
+                        <th class="py-2.5 px-3 text-center">Leads</th>
+                        <th class="py-2.5 px-3 text-center">Bookings</th>
+                        <th class="py-2.5 px-3">Closed Revenue</th>
+                        <th class="py-2.5 px-3">Target</th>
+                        <th class="py-2.5 px-3 text-right">Achievement %</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% for r in rep_reports %}
+                        <tr class="hover:bg-[#18181B]/50 transition">
+                            <td class="py-2.5 px-3 font-medium text-[#FAFAFA]">{{ r.user.full_name }}</td>
+                            <td class="py-2.5 px-3 text-center text-[#A1A1AA]">{{ r.leads_count }}</td>
+                            <td class="py-2.5 px-3 text-center text-[#FAFAFA] font-medium">{{ r.bookings_count }}</td>
+                            <td class="py-2.5 px-3 font-medium text-[#FAFAFA]">₹{{ "{:,.0f}".format(r.closed_revenue) }}</td>
+                            <td class="py-2.5 px-3 text-[#71717A]">₹{{ "{:,.0f}".format(r.target) }}</td>
+                            <td class="py-2.5 px-3 text-right">
+                                <span class="inline-flex items-center text-[10px] px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] {{ 'text-[#10B981]' if r.target_achievement >= 100 else 'text-[#A1A1AA]' }}">
+                                    {{ r.target_achievement }}%
+                                </span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+

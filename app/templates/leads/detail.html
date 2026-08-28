@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+
+{% block title %}{{ contact.full_name }} — Customer Workspace{% endblock %}
+{% block header_title %}Customer Workspace{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Customer Profile Header Card -->
+    <div class="moru-card p-6 border-b border-[#27272A]">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            
+            <div class="flex items-start space-x-4">
+                <div class="w-12 h-12 rounded-xl bg-[#18181B] border border-[#27272A] flex items-center justify-center font-mono font-semibold text-base text-[#FAFAFA] shrink-0">
+                    {{ contact.first_name[0] }}{{ contact.last_name[0] }}
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <h1 class="text-xl font-semibold text-[#FAFAFA]">{{ contact.full_name }}</h1>
+                        
+                        <!-- Temperature Badge -->
+                        <span class="inline-flex items-center text-xs font-mono px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+                            <span class="w-1.5 h-1.5 rounded-full {{ 'bg-[#EF4444]' if contact.temperature == 'hot' else ('bg-[#F59E0B]' if contact.temperature == 'warm' else 'bg-[#A1A1AA]') }} mr-1.5"></span>
+                            {{ contact.temperature.title() }}
+                        </span>
+
+                        <!-- Lifecycle Stage Selector -->
+                        <form method="POST" action="{{ url_for('leads.update_stage', id=contact.id) }}" class="inline">
+                            <select name="lifecycle_stage" onchange="this.form.submit()" class="bg-[#18181B] border border-[#27272A] rounded-md px-2 py-0.5 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                                {% for s in stages %}
+                                    <option value="{{ s }}" {{ 'selected' if contact.lifecycle_stage == s else '' }}>{{ s.replace('_', ' ').title() }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs text-[#71717A] mt-1.5 font-mono">
+                        <span>{{ contact.phone or 'No phone' }}</span>
+                        <span>•</span>
+                        <span>{{ contact.email or 'No email' }}</span>
+                        {% if contact.city %}
+                            <span>•</span>
+                            <span>{{ contact.city }}</span>
+                        {% endif %}
+                        <span>•</span>
+                        <span>Rep: <strong class="text-[#A1A1AA]">{{ contact.owner_agent.full_name if contact.owner_agent else 'Unassigned' }}</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Direct Actions -->
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                {% if contact.phone %}
+                    <a href="tel:{{ contact.phone }}" class="px-3 py-1.5 bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] text-xs font-medium rounded-lg flex items-center gap-1.5 transition border border-[#27272A]">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                        <span>Call</span>
+                    </a>
+                {% endif %}
+                {% if contact.whatsapp_number or contact.phone %}
+                    <a href="https://wa.me/{{ contact.whatsapp_number or contact.phone }}" target="_blank" class="px-3 py-1.5 bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] text-xs font-medium rounded-lg flex items-center gap-1.5 transition border border-[#27272A]">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                        <span>WhatsApp</span>
+                    </a>
+                {% endif %}
+                <button onclick="document.getElementById('site-visit-modal').classList.remove('hidden')" class="px-3 py-1.5 bg-[#18181B] hover:bg-[#27272A] text-[#FAFAFA] text-xs font-medium rounded-lg flex items-center gap-1.5 transition border border-[#27272A]">
+                    <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                    <span>Schedule Visit</span>
+                </button>
+                <a href="{{ url_for('leads.edit_lead', id=contact.id) }}" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] text-xs rounded-lg transition border border-[#27272A]">
+                    Edit
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- AI RECOMMENDATION & SIGNALS BANNER -->
+    <div class="moru-card p-5 space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#27272A] pb-2">
+            <div class="flex items-center space-x-2 text-[#FAFAFA] font-mono text-xs font-semibold">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                <span>RECOMMENDED ACTION: {{ ai_action }}</span>
+            </div>
+            <div class="flex items-center space-x-2 font-mono text-xs text-[#71717A]">
+                <span>Confidence: <strong class="text-[#FAFAFA]">{{ ai_confidence }}%</strong></span>
+                <span>•</span>
+                <span>Lead Health: <strong class="text-[#FAFAFA]">{{ contact.lead_health or 70 }}%</strong></span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs pt-1">
+            <div class="md:col-span-2 space-y-1">
+                <span class="text-[#71717A] uppercase text-[10px] font-mono">Why this action:</span>
+                <p class="text-[#E4E4E7] leading-relaxed">{{ ai_why }}</p>
+            </div>
+            <div class="space-y-1">
+                <span class="text-[#71717A] uppercase text-[10px] font-mono">Detected signals:</span>
+                <div class="flex flex-wrap gap-1">
+                    {% for sig in ai_signals %}
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-[#09090B] border border-[#27272A] text-[#A1A1AA]">{{ sig }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Customer 360 Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Left 2 Cols: Requirements & AI Property Matcher + Communication + Activities -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- AI PROPERTY MATCHES TAB -->
+            <div class="moru-card p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2.5">
+                    <div class="flex items-center space-x-2">
+                        <i data-lucide="crosshair" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                        <h2 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold">Matched Real Inventory</h2>
+                    </div>
+                    <span class="text-[10px] font-mono text-[#71717A]">
+                        {{ property_matches|length }} Units Scored
+                    </span>
+                </div>
+
+                {% if property_matches %}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {% for match in property_matches %}
+                            <div class="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] transition space-y-2.5 text-xs">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="font-medium text-[#FAFAFA] text-sm">Unit {{ match.unit_number }}</span>
+                                        <p class="text-[11px] text-[#71717A] font-mono">{{ match.project_name }} • {{ match.building_name }}</p>
+                                    </div>
+                                    <div class="text-right font-mono">
+                                        <span class="text-[11px] font-medium text-[#FAFAFA] px-1.5 py-0.5 rounded bg-[#18181B] border border-[#27272A]">
+                                            {{ match.match_percent }}% Fit
+                                        </span>
+                                        <span class="block text-xs font-semibold text-[#FAFAFA] mt-1">{{ match.price_cr }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono text-[#71717A] bg-[#121215] p-2 rounded text-center">
+                                    <div>
+                                        <span class="text-[#52525B] block">Type</span>
+                                        <span class="text-[#E4E4E7] font-medium">{{ match.unit_type }}</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[#52525B] block">Area</span>
+                                        <span class="text-[#E4E4E7] font-medium">{{ match.carpet_area }} sq.ft.</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-[#52525B] block">Facing</span>
+                                        <span class="text-[#E4E4E7] font-medium">{{ match.facing }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="text-[11px] text-[#A1A1AA] bg-[#121215] p-2 rounded border border-[#27272A]">
+                                    <span class="text-[#71717A] font-mono">Pitch:</span> {{ match.pitch }}
+                                </div>
+
+                                <div class="flex items-center justify-between pt-1">
+                                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#71717A] uppercase">{{ match.status }}</span>
+                                    <button onclick="openScheduleVisitForUnit('{{ match.unit_id }}', '{{ match.project_name }} - Unit {{ match.unit_number }}')" 
+                                            class="px-2.5 py-1 bg-[#FAFAFA] text-[#09090B] font-semibold text-[11px] rounded hover:bg-[#E4E4E7] transition">
+                                        Schedule Visit →
+                                    </button>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs font-mono text-[#71717A] py-4 text-center">No inventory match found for current budget/facing filters.</p>
+                {% endif %}
+            </div>
+
+            <!-- MULTI-CHANNEL COMMUNICATION HUB -->
+            <div class="moru-card p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2.5">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                        <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                        <span>Communication Hub</span>
+                    </h3>
+                </div>
+
+                <!-- Template Chips -->
+                <div class="flex flex-wrap gap-1.5 text-[11px]">
+                    <span class="text-[#71717A] py-1 font-mono">Quick Templates:</span>
+                    <button type="button" onclick="setTemplate('brochure')" class="px-2.5 py-1 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#E4E4E7]">Project Brochure</button>
+                    <button type="button" onclick="setTemplate('visit_invite')" class="px-2.5 py-1 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#E4E4E7]">Visit Invitation</button>
+                    <button type="button" onclick="setTemplate('post_visit_thanks')" class="px-2.5 py-1 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#E4E4E7]">Post-Visit Note</button>
+                    <button type="button" onclick="setTemplate('price_update')" class="px-2.5 py-1 rounded-md bg-[#18181B] hover:bg-[#27272A] border border-[#27272A] text-[#E4E4E7]">Special Incentive</button>
+                </div>
+
+                <form action="{{ url_for('leads.log_communication', id=contact.id) }}" method="POST" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-[10px] font-mono uppercase text-[#71717A] mb-1">Channel</label>
+                            <select name="channel" id="comm-channel" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-[#FAFAFA] focus:outline-none">
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="email">Email</option>
+                                <option value="call">Phone Call</option>
+                                <option value="sms">SMS</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-[10px] font-mono uppercase text-[#71717A] mb-1">Subject</label>
+                            <input type="text" name="subject" id="comm-subject" placeholder="e.g. Apex Towers - Unit Cost Sheet"
+                                   class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-[#FAFAFA] focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-mono uppercase text-[#71717A] mb-1">Message</label>
+                        <textarea name="message_body" id="comm-body" rows="3" required placeholder="Type communication details..."
+                                  class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2.5 text-xs text-[#FAFAFA] placeholder-[#52525B] focus:outline-none font-mono"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold text-xs rounded-lg hover:bg-[#E4E4E7] transition">
+                            Record Communication →
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- UNIFIED ACTIVITY TIMELINE -->
+            <div id="activity-timeline-container" class="moru-card p-5">
+                {% include "leads/_activity_timeline.html" %}
+            </div>
+
+        </div>
+
+        <!-- Right Col: Requirement Specs + Deals + Site Visits -->
+        <div class="space-y-6">
+            
+            <!-- Requirement Specifications -->
+            <div class="moru-card p-5 space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2">
+                    <h3 class="uppercase tracking-wider text-[#A1A1AA] font-semibold">Requirements</h3>
+                    <a href="{{ url_for('leads.edit_lead', id=contact.id) }}" class="text-[10px] text-[#71717A] hover:text-[#FAFAFA]">Edit</a>
+                </div>
+
+                <div class="space-y-2 text-[#E4E4E7]">
+                    <div class="flex justify-between">
+                        <span class="text-[#71717A]">Budget:</span>
+                        <span class="font-medium text-[#FAFAFA]">
+                            {% if contact.budget_max %}
+                                ₹{{ "{:,.0f}".format(contact.budget_min or 0) }} - ₹{{ "{:,.0f}".format(contact.budget_max) }}
+                            {% else %}
+                                Not specified
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-[#71717A]">Config:</span>
+                        <span class="text-[#FAFAFA]">{{ contact.preferred_configurations or 'Any' }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-[#71717A]">Facing:</span>
+                        <span class="text-[#FAFAFA]">{{ contact.preferred_facing or 'Any' }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-[#71717A]">Timeline:</span>
+                        <span class="text-[#FAFAFA]">{{ contact.purchase_timeline or 'Ready to move' }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-[#71717A]">Source:</span>
+                        <span class="text-[#A1A1AA] uppercase text-[10px] px-1.5 py-0.2 rounded bg-[#09090B] border border-[#27272A]">{{ contact.source }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Deals -->
+            <div class="moru-card p-5 space-y-3">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold">Active Deals</h3>
+                    <span class="text-[10px] font-mono text-[#71717A]">{{ deals|length }} Active</span>
+                </div>
+
+                {% if deals %}
+                    <div class="space-y-2">
+                        {% for d in deals %}
+                            <div class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] text-xs space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <a href="{{ url_for('deal_room.view_deal_room', id=d.id) }}" class="font-medium text-[#FAFAFA] hover:underline truncate">
+                                        {{ d.title }}
+                                    </a>
+                                    <span class="text-[11px] font-mono text-[#FAFAFA]">₹{{ "{:,.0f}".format(d.deal_value) }}</span>
+                                </div>
+                                <div class="flex items-center justify-between text-[10px] text-[#71717A] font-mono">
+                                    <span>Stage: {{ d.stage_title }}</span>
+                                    <a href="{{ url_for('deal_room.view_deal_room', id=d.id) }}" class="text-[#FAFAFA] hover:underline">Deal Room →</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs font-mono text-[#71717A]">No active deal room yet.</p>
+                {% endif %}
+            </div>
+
+            <!-- Site Visits History -->
+            <div class="moru-card p-5 space-y-3 font-mono text-xs">
+                <div class="flex items-center justify-between border-b border-[#27272A] pb-2">
+                    <h3 class="uppercase tracking-wider text-[#A1A1AA] font-semibold">Site Visits</h3>
+                    <button onclick="document.getElementById('site-visit-modal').classList.remove('hidden')" class="text-[10px] text-[#71717A] hover:text-[#FAFAFA]">+ New</button>
+                </div>
+
+                {% if site_visits %}
+                    <div class="space-y-2">
+                        {% for sv in site_visits %}
+                            <div class="p-2.5 rounded-lg bg-[#09090B] border border-[#27272A] space-y-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[#FAFAFA] font-medium">{{ sv.project.name if sv.project else 'Project' }}</span>
+                                    <span class="text-[9px] uppercase px-1.5 py-0.2 rounded bg-[#18181B] border border-[#27272A] text-[#71717A]">{{ sv.status }}</span>
+                                </div>
+                                <p class="text-[10px] text-[#71717A]">{{ sv.scheduled_at.strftime('%b %d, %Y at %I:%M %p') }}</p>
+                                {% if sv.interest_level %}
+                                    <div class="text-[10px] text-[#A1A1AA]">Rating: {{ sv.interest_level }}/5 ({{ sv.budget_reaction }})</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-xs text-[#71717A]">No site visits scheduled.</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- SCHEDULE SITE VISIT MODAL -->
+<div id="site-visit-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="moru-card w-full max-w-md p-6 space-y-4 bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h3 class="text-sm font-medium text-[#FAFAFA]">Schedule Site Visit: {{ contact.full_name }}</h3>
+            <button onclick="document.getElementById('site-visit-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('site_visits.schedule_site_visit') }}" method="POST" class="space-y-3.5 text-xs">
+            <input type="hidden" name="contact_id" value="{{ contact.id }}">
+            <input type="hidden" id="modal-unit-id" name="unit_id" value="">
+
+            <div>
+                <label class="block text-[11px] font-mono text-[#71717A] mb-1">Select Project</label>
+                <select name="project_id" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {{ 'selected' if contact.preferred_project_id == p.id else '' }}>{{ p.name }} ({{ p.city }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-mono text-[#71717A] mb-1">Date & Time</label>
+                <input type="datetime-local" name="scheduled_at" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none font-mono">
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[#27272A]">
+                <label class="flex items-center space-x-2 text-[#A1A1AA] cursor-pointer">
+                    <input type="checkbox" name="pickup_required" class="rounded bg-[#09090B] border-[#27272A]">
+                    <span>Arrange Cab / Chauffeur Pickup</span>
+                </label>
+                <input type="text" name="pickup_location" placeholder="Client residence / pickup landmark"
+                       class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none">
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="document.getElementById('site-visit-modal').classList.add('hidden')" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] rounded-lg hover:text-[#FAFAFA]">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">Confirm Visit →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function setTemplate(type) {
+        const subject = document.getElementById('comm-subject');
+        const body = document.getElementById('comm-body');
+        const name = "{{ contact.first_name }}";
+
+        if (type === 'brochure') {
+            subject.value = "Project Details & Digital Brochure";
+            body.value = `Hello ${name}, thank you for your interest in Apex Real Estate. Please find attached the complete digital brochure, floor plans, and master elevation specs. Let me know if you would like to schedule a guided site tour.`;
+        } else if (type === 'visit_invite') {
+            subject.value = "Exclusive Property Showing Invitation";
+            body.value = `Hi ${name}, we have reserved an exclusive preview slot for you this Saturday. We can also arrange complimentary pickup. Please confirm if 11:00 AM or 3:00 PM works best for your schedule.`;
+        } else if (type === 'post_visit_thanks') {
+            subject.value = "Thank you for visiting today!";
+            body.value = `Dear ${name}, it was a pleasure hosting you today. Based on your preference for the 3BHK East-facing unit, I am preparing the finalized milestone cost sheet. Let's connect tomorrow morning to discuss.`;
+        } else if (type === 'price_update') {
+            subject.value = "Special Limited-Time Incentive";
+            body.value = `Hello ${name}, for bookings confirmed this weekend, the developer is offering zero floor-rise charges and free covered parking on selected units. Let me know if you'd like to hold your unit!`;
+        }
+    }
+
+    function openScheduleVisitForUnit(unitId, label) {
+        document.getElementById('modal-unit-id').value = unitId;
+        document.getElementById('site-visit-modal').classList.remove('hidden');
+    }
+</script>
+{% endblock %}
+

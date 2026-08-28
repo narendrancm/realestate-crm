@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Collections & Receivables — Apex Real Estate OS{% endblock %}
+{% block header_title %}Receivables & Milestone Schedule{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- KPI Summary Ribbon -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl font-mono text-xs">
+        <div class="px-3 py-1">
+            <span class="text-[10px] uppercase text-[#71717A] block">Overdue Receivables</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "{:,.0f}".format(total_overdue) }}
+            </div>
+            <p class="text-[10px] text-[#EF4444] mt-0.5">{{ overdue_list|length }} Milestones Past Due</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Upcoming (90 Days)</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "{:,.0f}".format(total_upcoming) }}
+            </div>
+            <p class="text-[10px] text-[#71717A] mt-0.5">{{ upcoming_list|length }} Milestones Active</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Total Realized</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "{:,.0f}".format(total_received) }}
+            </div>
+            <p class="text-[10px] text-[#10B981] mt-0.5">{{ received_list|length }} Receipts Cleared</p>
+        </div>
+    </div>
+
+    <!-- Overdue Installments Priority Section -->
+    {% if overdue_list %}
+        <div class="moru-card p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+                <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
+                    <span>Overdue Collections Requiring Immediate Action</span>
+                </h3>
+            </div>
+
+            <div class="space-y-2">
+                {% for ps in overdue_list %}
+                    <div class="p-3.5 rounded-lg bg-[#09090B] border border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-mono text-xs">
+                        <div>
+                            <div class="flex items-center space-x-2">
+                                <span class="font-medium text-[#FAFAFA]">{{ ps.booking.contact.full_name if ps.booking and ps.booking.contact else 'Client' }}</span>
+                                <span class="text-[#52525B]">•</span>
+                                <span class="text-[#A1A1AA]">Booking #{{ ps.booking.booking_number if ps.booking else '' }}</span>
+                            </div>
+                            <p class="text-[#71717A] text-[11px] mt-0.5">
+                                Milestone: <strong class="text-[#FAFAFA]">{{ ps.milestone_name }}</strong> • Due: <span class="text-[#EF4444]">{{ ps.due_date.strftime('%b %d, %Y') }}</span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center space-x-4 shrink-0">
+                            <span class="text-sm font-semibold text-[#FAFAFA]">₹{{ "{:,.0f}".format(ps.amount - ps.paid_amount) }}</span>
+                            <a href="{{ url_for('bookings.view_booking', id=ps.booking_id) }}" class="px-3 py-1 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold rounded-md text-xs transition">
+                                Record Payment →
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% else %}
+        <div class="moru-card p-12 text-center text-[#71717A] font-mono text-xs">
+            <i data-lucide="check-circle" class="w-6 h-6 mx-auto mb-2 text-[#10B981]"></i>
+            <p>No overdue collections across any active projects. All accounts current.</p>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}
+

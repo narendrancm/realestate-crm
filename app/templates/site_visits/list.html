@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Site Visits — Apex Real Estate OS{% endblock %}
+{% block header_title %}Site Visits & Showings{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Top Action & Filter Bar -->
+    <div class="moru-card p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            
+            <form method="GET" action="{{ url_for('site_visits.list_site_visits') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+                <select name="status" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                    <option value="">Status: All</option>
+                    {% for st in statuses %}
+                        <option value="{{ st }}" {{ 'selected' if request.args.get('status') == st else '' }}>{{ st.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="project_id" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                    <option value="">Project: All</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {{ 'selected' if request.args.get('project_id') == p.id|string else '' }}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+
+                {% if current_user.is_admin_or_manager %}
+                <select name="salesperson_id" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                    <option value="">Sales Rep: All</option>
+                    {% for a in agents %}
+                        <option value="{{ a.id }}" {{ 'selected' if request.args.get('salesperson_id') == a.id|string else '' }}>{{ a.full_name }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+            </form>
+
+            <button onclick="document.getElementById('new-visit-modal').classList.remove('hidden')"
+                    class="px-3.5 py-1.5 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold text-xs rounded-lg transition flex items-center gap-1.5 shrink-0">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Schedule Visit</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Visits Table -->
+    <div class="moru-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3">Customer</th>
+                        <th class="px-5 py-3">Project</th>
+                        <th class="px-5 py-3">Scheduled At</th>
+                        <th class="px-5 py-3">Logistics</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3">Outcome</th>
+                        <th class="px-5 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% if visits %}
+                        {% for v in visits %}
+                            <tr class="hover:bg-[#18181B]/50 transition">
+                                
+                                <!-- Client -->
+                                <td class="px-5 py-3.5">
+                                    <a href="{{ url_for('leads.view_lead', id=v.contact_id) }}" class="font-medium text-[#FAFAFA] hover:underline block">
+                                        {{ v.contact.full_name }}
+                                    </a>
+                                    <span class="text-[11px] text-[#71717A] font-mono">{{ v.contact.phone or 'No phone' }} • Rep: {{ v.salesperson.first_name if v.salesperson else 'Unassigned' }}</span>
+                                </td>
+
+                                <!-- Project -->
+                                <td class="px-5 py-3.5">
+                                    <span class="text-[#FAFAFA] block">{{ v.project.name }}</span>
+                                    <span class="text-[10px] text-[#71717A] font-mono">{{ v.project.city }}</span>
+                                </td>
+
+                                <!-- Time -->
+                                <td class="px-5 py-3.5 font-mono">
+                                    <span class="text-[#FAFAFA] block">{{ v.scheduled_at.strftime('%b %d, %Y') }}</span>
+                                    <span class="text-[11px] text-[#A1A1AA]">{{ v.scheduled_at.strftime('%I:%M %p') }}</span>
+                                </td>
+
+                                <!-- Logistics -->
+                                <td class="px-5 py-3.5 text-[11px] font-mono">
+                                    {% if v.pickup_required %}
+                                        <span class="text-[#FAFAFA]">Cab Requested</span>
+                                        <span class="text-[10px] text-[#71717A] block truncate max-w-[140px]">{{ v.pickup_location or 'Client Address' }}</span>
+                                    {% else %}
+                                        <span class="text-[#71717A]">Self Transport</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Status Badge -->
+                                <td class="px-5 py-3.5">
+                                    <span class="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A] uppercase">
+                                        <span class="w-1.5 h-1.5 rounded-full mr-1.5
+                                            {{ 'bg-[#10B981]' if v.status == 'completed' else '' }}
+                                            {{ 'bg-[#3B82F6]' if v.status == 'scheduled' else '' }}
+                                            {{ 'bg-[#8B5CF6]' if v.status == 'confirmed' else '' }}
+                                            {{ 'bg-[#EF4444]' if v.status == 'no_show' else '' }}
+                                            {{ 'bg-[#71717A]' if v.status in ['cancelled', 'rescheduled'] else '' }}">
+                                        </span>
+                                        {{ v.status.replace('_', ' ') }}
+                                    </span>
+                                </td>
+
+                                <!-- Feedback Outcome -->
+                                <td class="px-5 py-3.5 text-[11px] font-mono">
+                                    {% if v.status == 'completed' %}
+                                        {% if v.interest_level %}
+                                            <div class="text-[#FAFAFA]">Rating: {{ v.interest_level }}/5</div>
+                                            <div class="text-[10px] text-[#71717A] capitalize">{{ v.budget_reaction or 'Neutral' }}</div>
+                                        {% else %}
+                                            <span class="text-[#71717A]">Completed</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-[#52525B]">Pending</span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-5 py-3.5 text-right">
+                                    {% if v.status in ['scheduled', 'confirmed'] %}
+                                        <button onclick="openFeedbackModal('{{ v.id }}', '{{ v.contact.full_name }}')"
+                                                class="px-2.5 py-1 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-md text-xs hover:bg-[#E4E4E7] transition">
+                                            Log Outcome →
+                                        </button>
+                                    {% else %}
+                                        <button onclick="openFeedbackModal('{{ v.id }}', '{{ v.contact.full_name }}')"
+                                                class="px-2.5 py-1 bg-[#18181B] text-[#A1A1AA] hover:text-[#FAFAFA] rounded-md text-xs border border-[#27272A]">
+                                            Edit
+                                        </button>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-5 py-12 text-center text-[#71717A] font-mono">
+                                No site visits found.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- NEW SITE VISIT MODAL -->
+<div id="new-visit-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="moru-card w-full max-w-md p-6 space-y-4 bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl text-xs">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h3 class="text-sm font-medium text-[#FAFAFA]">Schedule Site Visit</h3>
+            <button onclick="document.getElementById('new-visit-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form action="{{ url_for('site_visits.schedule_site_visit') }}" method="POST" class="space-y-3.5">
+            <div>
+                <label class="block text-[#71717A] mb-1 font-mono">Select Lead</label>
+                <select name="contact_id" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                    <option value="">-- Choose Client --</option>
+                    {% for c in contacts %}
+                        <option value="{{ c.id }}">{{ c.full_name }} ({{ c.stage_title }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1 font-mono">Select Project</label>
+                <select name="project_id" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                    {% for p in projects %}
+                        <option value="{{ p.id }}">{{ p.name }} ({{ p.city }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1 font-mono">Date & Time</label>
+                <input type="datetime-local" name="scheduled_at" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none font-mono">
+            </div>
+
+            <div class="space-y-2 pt-1 border-t border-[#27272A]">
+                <label class="flex items-center space-x-2 text-[#A1A1AA] cursor-pointer font-mono">
+                    <input type="checkbox" name="pickup_required" class="rounded bg-[#09090B] border-[#27272A]">
+                    <span>Arrange Cab Pickup</span>
+                </label>
+                <input type="text" name="pickup_location" placeholder="Pickup Address"
+                       class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none font-mono">
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="document.getElementById('new-visit-modal').classList.add('hidden')" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] rounded-lg hover:text-[#FAFAFA]">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">Schedule Visit →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- POST-VISIT FEEDBACK MODAL -->
+<div id="feedback-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="moru-card w-full max-w-lg p-6 space-y-4 bg-[#121215] border border-[#27272A] rounded-xl shadow-2xl text-xs">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-3">
+            <h3 class="text-sm font-medium text-[#FAFAFA]">Post-Visit Outcome: <span id="feedback-client-name" class="text-[#FAFAFA] underline"></span></h3>
+            <button onclick="document.getElementById('feedback-modal').classList.add('hidden')" class="p-1 text-[#71717A] hover:text-[#FAFAFA] rounded">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <form id="feedback-form" method="POST" class="space-y-3.5 font-mono">
+            
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[#71717A] mb-1">Interest Level</label>
+                    <select name="interest_level" required class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                        <option value="5">⭐⭐⭐⭐⭐ (5/5) Ready to Book</option>
+                        <option value="4" selected>⭐⭐⭐⭐ (4/5) High Interest</option>
+                        <option value="3">⭐⭐⭐ (3/5) Moderate / Exploring</option>
+                        <option value="2">⭐⭐ (2/5) Low Interest</option>
+                        <option value="1">⭐ (1/5) Not Interested</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[#71717A] mb-1">Budget Reaction</label>
+                    <select name="budget_reaction" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                        <option value="within_budget">Within Budget</option>
+                        <option value="expensive">Priced High / Negotiating</option>
+                        <option value="negotiable">Open to Milestone Plan</option>
+                        <option value="under_budget">Comfortably Under Budget</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Objections Checklist -->
+            <div>
+                <label class="block text-[#71717A] mb-1">Client Objections / Feedback</label>
+                <div class="grid grid-cols-2 gap-2 text-[11px] text-[#A1A1AA]">
+                    <label class="flex items-center space-x-2"><input type="checkbox" name="objections" value="Price / Budget" class="rounded bg-[#09090B] border-[#27272A]"> <span>Price Push</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" name="objections" value="Possession Date" class="rounded bg-[#09090B] border-[#27272A]"> <span>Possession Date</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" name="objections" value="Vaastu / Facing" class="rounded bg-[#09090B] border-[#27272A]"> <span>Vaastu / Direction</span></label>
+                    <label class="flex items-center space-x-2"><input type="checkbox" name="objections" value="Loan Eligibility" class="rounded bg-[#09090B] border-[#27272A]"> <span>Bank Loan Approval</span></label>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-[#71717A] mb-1">Preferred Unit #</label>
+                    <input type="text" name="preferred_unit_number" placeholder="e.g. A-1402"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-[#71717A] mb-1">Next Action Required</label>
+                    <input type="text" name="next_action" placeholder="e.g. Share revised cost sheet"
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[#71717A] mb-1">Feedback Notes</label>
+                <textarea name="feedback_notes" rows="2" placeholder="Specific notes, reactions from family members..."
+                          class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none"></textarea>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+                <button type="button" onclick="document.getElementById('feedback-modal').classList.add('hidden')" class="px-3 py-1.5 bg-[#18181B] text-[#A1A1AA] rounded-lg hover:text-[#FAFAFA]">Cancel</button>
+                <button type="submit" class="px-3.5 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">Save & Advance Lead →</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openFeedbackModal(visitId, clientName) {
+        document.getElementById('feedback-client-name').innerText = clientName;
+        document.getElementById('feedback-form').action = `/site-visits/${visitId}/feedback`;
+        document.getElementById('feedback-modal').classList.remove('hidden');
+    }
+</script>
+{% endblock %}
+

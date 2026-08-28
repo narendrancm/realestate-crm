@@ -1,0 +1,44 @@
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3 overflow-x-auto pb-4">
+    {% for stage in stages %}
+        {% set stage_leads = kanban_stages.get(stage, []) %}
+        <div class="bg-[#121215] rounded-xl border border-[#27272A] p-3 flex flex-col space-y-2.5 min-w-[220px]">
+            <div class="flex items-center justify-between border-b border-[#27272A] pb-2 font-mono text-xs">
+                <span class="font-medium text-[#A1A1AA] uppercase text-[10px] tracking-wider">{{ stage.replace('_', ' ') }}</span>
+                <span class="px-1.5 py-0.2 rounded bg-[#18181B] text-[#71717A] text-[10px] font-mono">{{ stage_leads|length }}</span>
+            </div>
+
+            <div class="space-y-2 flex-1 overflow-y-auto max-h-[70vh]">
+                {% for c in stage_leads %}
+                    <div class="p-3 rounded-lg bg-[#09090B] border border-[#27272A] space-y-1.5 text-xs hover:border-[#3F3F46] transition">
+                        <div class="flex items-start justify-between">
+                            <a href="{{ url_for('leads.view_lead', id=c.id) }}" class="font-medium text-[#FAFAFA] hover:underline truncate block max-w-[140px]">
+                                {{ c.full_name }}
+                            </a>
+                            <span class="text-[9px] font-mono px-1 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A]">
+                                {{ c.temperature[0]|upper }}
+                            </span>
+                        </div>
+
+                        <div class="text-[11px] text-[#FAFAFA] font-medium font-mono">
+                            {% if c.budget_max %}
+                                {% if c.budget_max >= 10000000 %}
+                                    ₹{{ "%.2f"|format(c.budget_max / 10000000) }} Cr
+                                {% else %}
+                                    ₹{{ "%.1f"|format(c.budget_max / 100000) }} L
+                                {% endif %}
+                            {% else %}
+                                <span class="text-[#71717A]">Unspecified</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="flex items-center justify-between text-[10px] text-[#71717A] font-mono pt-1 border-t border-[#27272A]/50">
+                            <span>Health: {{ c.lead_health }}%</span>
+                            <span>{{ c.owner_agent.first_name if c.owner_agent else 'Open' }}</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endfor %}
+</div>
+

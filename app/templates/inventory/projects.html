@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Projects & Inventory — Apex Real Estate OS{% endblock %}
+{% block header_title %}Inventory & Developments{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Top Portfolio Compact Metrics -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl font-mono text-xs">
+        <div class="px-3 py-1">
+            <span class="text-[10px] uppercase text-[#71717A] block">Total Inventory</span>
+            <span class="text-base font-semibold text-[#FAFAFA]">{{ total_units_count }} Units</span>
+            <span class="text-[10px] text-[#71717A] block mt-0.5">{{ projects|length }} developments</span>
+        </div>
+
+        <div class="px-3 py-1 border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Available</span>
+            <span class="text-base font-semibold text-[#FAFAFA]">{{ available_count }}</span>
+            <span class="text-[10px] text-[#10B981] block mt-0.5">Ready for booking</span>
+        </div>
+
+        <div class="px-3 py-1 border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">On Hold</span>
+            <span class="text-base font-semibold text-[#FAFAFA]">{{ hold_count }}</span>
+            <span class="text-[10px] text-[#F59E0B] block mt-0.5">48h reservations</span>
+        </div>
+
+        <div class="px-3 py-1 border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Booked & Sold</span>
+            <span class="text-base font-semibold text-[#FAFAFA]">{{ booked_count }}</span>
+            <span class="text-[10px] text-[#A1A1AA] block mt-0.5">₹{{ "%.2f"|format(sold_revenue / 10000000) }} Cr</span>
+        </div>
+    </div>
+
+    <!-- Projects Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {% for p in projects %}
+            <div class="moru-card overflow-hidden flex flex-col justify-between hover:border-[#3F3F46] transition">
+                
+                <!-- Project Banner -->
+                <div>
+                    <div class="h-40 bg-[#18181B] relative overflow-hidden">
+                        {% if p.banner_url %}
+                            <img src="{{ p.banner_url }}" alt="{{ p.name }}" class="w-full h-full object-cover grayscale opacity-80 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center bg-[#18181B] text-[#52525B]">
+                                <i data-lucide="building" class="w-10 h-10"></i>
+                            </div>
+                        {% endif %}
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#121215] via-transparent to-transparent"></div>
+                        <div class="absolute bottom-2.5 left-4 right-4 flex items-center justify-between font-mono text-[10px]">
+                            <span class="px-2 py-0.5 rounded bg-[#09090B]/90 border border-[#27272A] text-[#FAFAFA] uppercase">
+                                {{ p.status.replace('_', ' ') }}
+                            </span>
+                            <span class="text-[#A1A1AA] bg-[#09090B]/90 px-2 py-0.5 rounded border border-[#27272A]">
+                                RERA: {{ p.rera_id or 'Applied' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Project Details -->
+                    <div class="p-5 space-y-3.5">
+                        <div>
+                            <h2 class="text-base font-medium text-[#FAFAFA]">{{ p.name }}</h2>
+                            <p class="text-xs text-[#71717A] mt-0.5 font-mono">📍 {{ p.location }}, {{ p.city }}</p>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="space-y-1 font-mono text-xs">
+                            <div class="flex justify-between text-[11px] text-[#71717A]">
+                                <span>Sold: <strong class="text-[#FAFAFA]">{{ p.booked_units_count }}/{{ p.units|length }}</strong></span>
+                                <span class="text-[#FAFAFA]">{{ p.available_units_count }} Available</span>
+                            </div>
+                            <div class="w-full bg-[#18181B] h-1.5 rounded-full overflow-hidden flex border border-[#27272A]">
+                                <div class="bg-[#FAFAFA] h-full" style="width: {{ (p.booked_units_count / (p.units|length or 1) * 100)|int }}%;"></div>
+                                <div class="bg-[#71717A] h-full" style="width: {{ (p.hold_units_count / (p.units|length or 1) * 100)|int }}%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Pricing & Specs -->
+                        <div class="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-[#27272A]/60 font-mono">
+                            <div>
+                                <span class="text-[10px] text-[#71717A] uppercase block">Price Range</span>
+                                <span class="text-[#FAFAFA] font-medium">
+                                    {% if p.min_price %}
+                                        ₹{{ "%.1f"|format(p.min_price / 100000) }}L - ₹{{ "%.2f"|format(p.max_price / 10000000) }}Cr
+                                    {% else %}
+                                        ₹75L - ₹2.5 Cr
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-[#71717A] uppercase block">Possession</span>
+                                <span class="text-[#FAFAFA]">{{ p.possession_date.strftime('%b %Y') if p.possession_date else 'Dec 2026' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Action Button -->
+                <div class="p-4 border-t border-[#27272A] bg-[#09090B]/30 flex items-center justify-between">
+                    <span class="text-xs text-[#71717A] font-mono">{{ p.buildings|length }} Tower(s)</span>
+                    <a href="{{ url_for('inventory.view_project', id=p.id) }}" 
+                       class="px-3 py-1.5 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold text-xs rounded-lg flex items-center justify-center gap-1.5 transition">
+                        <span>Elevation Grid →</span>
+                    </a>
+                </div>
+
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

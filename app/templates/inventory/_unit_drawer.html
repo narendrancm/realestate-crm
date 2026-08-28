@@ -1,0 +1,138 @@
+<div class="space-y-5 font-mono text-xs">
+    
+    <!-- Drawer Header -->
+    <div class="flex items-center justify-between border-b border-[#27272A] pb-3.5">
+        <div>
+            <div class="flex items-center space-x-2">
+                <h2 class="text-lg font-semibold text-[#FAFAFA]">Unit {{ unit.unit_number }}</h2>
+                <span class="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA]">
+                    <span class="w-1.5 h-1.5 rounded-full inline-block mr-1
+                        {{ 'bg-[#10B981]' if unit.status == 'available' else '' }}
+                        {{ 'bg-[#F59E0B]' if unit.status == 'hold' else '' }}
+                        {{ 'bg-[#8B5CF6]' if unit.status == 'blocked' else '' }}
+                        {{ 'bg-[#3B82F6]' if unit.status == 'booked' else '' }}
+                        {{ 'bg-[#52525B]' if unit.status == 'sold' else '' }}">
+                    </span>
+                    {{ unit.status }}
+                </span>
+            </div>
+            <p class="text-[#71717A] text-[11px] mt-0.5">{{ unit.project.name }} • {{ unit.building.name }} • Floor {{ unit.floor.floor_number }}</p>
+        </div>
+
+        <button onclick="closeUnitDrawer()" class="p-1 rounded-lg text-[#71717A] hover:text-[#FAFAFA] hover:bg-[#18181B]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Pricing Summary Card -->
+    <div class="p-4 rounded-lg bg-[#09090B] border border-[#27272A] space-y-2">
+        <div class="flex items-baseline justify-between">
+            <span class="text-[#71717A] text-[11px]">Agreement Price:</span>
+            <span class="text-lg font-semibold text-[#FAFAFA]">₹{{ "{:,.0f}".format(unit.total_price) }}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-[10px] text-[#71717A] pt-2 border-t border-[#27272A]">
+            <div>Base Price: <strong class="text-[#FAFAFA]">₹{{ "{:,.0f}".format(unit.base_price) }}</strong></div>
+            <div>PLC / Premium: <strong class="text-[#FAFAFA]">₹{{ "{:,.0f}".format(unit.premium_location_charge or 0) }}</strong></div>
+        </div>
+    </div>
+
+    <!-- Architectural Specifications -->
+    <div class="space-y-2.5">
+        <h3 class="text-[10px] font-mono uppercase tracking-wider text-[#71717A] border-b border-[#27272A] pb-1 font-semibold">Specifications</h3>
+        <div class="grid grid-cols-2 gap-2.5 text-[11px]">
+            <div class="p-2.5 bg-[#09090B] rounded-lg border border-[#27272A]">
+                <span class="text-[#71717A] block text-[10px]">Type</span>
+                <span class="text-[#FAFAFA] font-medium">{{ unit.unit_type }}</span>
+            </div>
+            <div class="p-2.5 bg-[#09090B] rounded-lg border border-[#27272A]">
+                <span class="text-[#71717A] block text-[10px]">Carpet Area</span>
+                <span class="text-[#FAFAFA] font-medium">{{ unit.carpet_area_sqft }} sq.ft.</span>
+            </div>
+            <div class="p-2.5 bg-[#09090B] rounded-lg border border-[#27272A]">
+                <span class="text-[#71717A] block text-[10px]">Facing</span>
+                <span class="text-[#FAFAFA] font-medium">{{ unit.facing }}</span>
+            </div>
+            <div class="p-2.5 bg-[#09090B] rounded-lg border border-[#27272A]">
+                <span class="text-[#71717A] block text-[10px]">Super Builtup</span>
+                <span class="text-[#FAFAFA] font-medium">{{ unit.super_builtup_sqft }} sq.ft.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hold State & Action Buttons -->
+    {% if unit.status == 'hold' %}
+        <div class="p-4 rounded-lg bg-[#09090B] border border-[#27272A] space-y-2">
+            <div class="flex items-center space-x-2 text-[#FAFAFA] font-medium">
+                <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                <span>Unit on Hold</span>
+            </div>
+            <p class="text-[#A1A1AA] text-[11px]">
+                Held by: <strong class="text-[#FAFAFA]">{{ unit.hold_by_contact.full_name if unit.hold_by_contact else 'Client' }}</strong> (Token: ₹{{ "{:,.0f}".format(unit.hold_token_amount or 50000) }})
+            </p>
+            <p class="text-[#71717A] text-[10px]">Expires: {{ unit.hold_expires_at.strftime('%b %d, %Y %I:%M %p') if unit.hold_expires_at else 'In 48 hours' }}</p>
+            
+            <form action="{{ url_for('inventory.release_unit', id=unit.id) }}" method="POST" class="pt-1">
+                <button type="submit" class="w-full py-2 bg-[#18181B] border border-[#27272A] hover:bg-[#202024] text-[#FAFAFA] rounded-lg transition text-xs font-semibold">
+                    Release Hold to Available →
+                </button>
+            </form>
+        </div>
+    {% elif unit.status == 'available' %}
+        <!-- Place on Hold Form -->
+        <div class="p-4 rounded-lg bg-[#09090B] border border-[#27272A] space-y-3">
+            <h4 class="text-xs font-medium text-[#FAFAFA]">Reserve / Hold Unit</h4>
+            <form action="{{ url_for('inventory.hold_unit', id=unit.id) }}" method="POST" class="space-y-2.5">
+                <div>
+                    <label class="block text-[10px] text-[#71717A] mb-1">Select Buyer</label>
+                    <select name="contact_id" required class="w-full bg-[#121215] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] focus:outline-none">
+                        <option value="">-- Choose Interested Buyer --</option>
+                        {% for c in contacts %}
+                            <option value="{{ c.id }}">{{ c.full_name }} ({{ c.stage_title }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] text-[#71717A] mb-1">Token (₹)</label>
+                        <input type="number" name="token_amount" value="50000" class="w-full bg-[#121215] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA] font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] text-[#71717A] mb-1">Duration</label>
+                        <select name="hold_days" class="w-full bg-[#121215] border border-[#27272A] rounded-lg p-2 text-[#FAFAFA]">
+                            <option value="3">3 Days</option>
+                            <option value="5">5 Days</option>
+                            <option value="7">7 Days</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2 bg-[#FAFAFA] text-[#09090B] font-semibold rounded-lg hover:bg-[#E4E4E7] transition">
+                    Confirm Unit Hold →
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+    <!-- Interested Buyers Radar -->
+    {% if interested_contacts %}
+        <div class="space-y-2 pt-2 border-t border-[#27272A]">
+            <h4 class="text-[10px] font-mono uppercase text-[#71717A]">AI Matched Prospects</h4>
+            <div class="space-y-1.5">
+                {% for ic in interested_contacts %}
+                    <div class="p-2 rounded-lg bg-[#09090B] border border-[#27272A] flex items-center justify-between">
+                        <div>
+                            <a href="{{ url_for('leads.view_lead', id=ic.id) }}" class="font-medium text-[#FAFAFA] hover:underline">
+                                {{ ic.full_name }}
+                            </a>
+                            <span class="text-[10px] text-[#71717A] block font-mono">{{ ic.stage_title }} • ₹{{ "{:,.0f}".format(ic.budget_max or 0) }}</span>
+                        </div>
+                        <a href="{{ url_for('leads.view_lead', id=ic.id) }}" class="text-[10px] text-[#FAFAFA] hover:underline">
+                            View →
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+
+</div>
+

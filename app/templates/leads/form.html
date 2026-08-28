@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Edit Lead: ' + contact.full_name if contact else 'New Lead Registration' }} — Apex Real Estate OS{% endblock %}
+{% block header_title %}{{ 'Edit Lead Profile' if contact else 'Register New Lead' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    <div class="moru-card p-6 md:p-8">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-4 mb-6">
+            <div>
+                <h1 class="text-lg font-semibold text-[#FAFAFA]">
+                    {{ 'Modify Profile: ' + contact.full_name if contact else 'Register Inbound Lead' }}
+                </h1>
+                <p class="text-xs text-[#71717A] mt-0.5">Contact identity, budget parameters, and property preferences</p>
+            </div>
+            {% if not contact %}
+                <button type="button" onclick="document.getElementById('zero-data-entry-modal').classList.remove('hidden')" class="px-3 py-1.5 bg-[#18181B] border border-[#27272A] text-[#FAFAFA] rounded-lg text-xs font-mono flex items-center gap-1.5 hover:bg-[#202024]">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#A1A1AA]"></i>
+                    <span>AI Message Ingest</span>
+                </button>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="{{ url_for('leads.edit_lead', id=contact.id) if contact else url_for('leads.create_lead') }}" class="space-y-6 text-xs">
+            
+            <!-- SECTION 1: Personal & Contact Identity -->
+            <div class="space-y-4">
+                <h3 class="text-[11px] uppercase tracking-wider text-[#A1A1AA] font-mono font-semibold border-b border-[#27272A] pb-1">
+                    1. Contact Identity
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">First Name *</label>
+                        <input type="text" name="first_name" required value="{{ request.args.get('first_name', contact.first_name if contact else '') }}"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA]">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Last Name *</label>
+                        <input type="text" name="last_name" required value="{{ request.args.get('last_name', contact.last_name if contact else '') }}"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA]">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Phone Number</label>
+                        <input type="tel" name="phone" value="{{ request.args.get('phone', contact.phone if contact else '') }}"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA] font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">WhatsApp Number</label>
+                        <input type="tel" name="whatsapp_number" value="{{ request.args.get('whatsapp', contact.whatsapp_number if contact else '') }}"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA] font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Email Address</label>
+                        <input type="email" name="email" value="{{ request.args.get('email', contact.email if contact else '') }}"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA] font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">City / Region</label>
+                        <input type="text" name="city" value="{{ contact.city if contact else '' }}" placeholder="e.g. Chennai"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA]">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Customer Type</label>
+                        <select name="contact_type" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                            {% for ct in contact_types %}
+                                <option value="{{ ct }}" {{ 'selected' if contact and contact.contact_type == ct else '' }}>{{ ct.title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Requirements & Property Preferences -->
+            <div class="space-y-4 pt-4 border-t border-[#27272A]">
+                <h3 class="text-[11px] uppercase tracking-wider text-[#A1A1AA] font-mono font-semibold border-b border-[#27272A] pb-1">
+                    2. Requirements & Preferences
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Budget Min (₹)</label>
+                        <input type="number" name="budget_min" value="{{ request.args.get('budget_min', contact.budget_min if contact else '') }}" placeholder="e.g. 7500000"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA] font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Budget Max (₹)</label>
+                        <input type="number" name="budget_max" value="{{ request.args.get('budget_max', contact.budget_max if contact else '') }}" placeholder="e.g. 12000000"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA] font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Configuration(s)</label>
+                        <input type="text" name="preferred_configurations" value="{{ request.args.get('preferred_configurations', contact.preferred_configurations if contact else '') }}" placeholder="e.g. 2BHK, 3BHK"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA]">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Facing / Vaastu</label>
+                        <input type="text" name="preferred_facing" value="{{ request.args.get('preferred_facing', contact.preferred_facing if contact else '') }}" placeholder="e.g. East, North"
+                               class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none focus:border-[#FAFAFA]">
+                    </div>
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Preferred Project</label>
+                        <select name="preferred_project_id" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                            <option value="">-- Any Project --</option>
+                            {% for p in projects %}
+                                <option value="{{ p.id }}" {{ 'selected' if contact and contact.preferred_project_id == p.id else '' }}>{{ p.name }} ({{ p.city }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: CRM Assignment & Status -->
+            <div class="space-y-4 pt-4 border-t border-[#27272A]">
+                <h3 class="text-[11px] uppercase tracking-wider text-[#A1A1AA] font-mono font-semibold border-b border-[#27272A] pb-1">
+                    3. CRM Funnel & Sales Rep
+                </h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Lead Source</label>
+                        <select name="source" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                            {% for src in sources %}
+                                <option value="{{ src }}" {{ 'selected' if contact and contact.source == src else '' }}>{{ src.replace('_', ' ').title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Lifecycle Stage</label>
+                        <select name="lifecycle_stage" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                            {% for s in stages %}
+                                <option value="{{ s }}" {{ 'selected' if contact and contact.lifecycle_stage == s else '' }}>{{ s.replace('_', ' ').title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[#71717A] mb-1 font-mono">Lead Temperature</label>
+                        <select name="temperature" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                            {% for t in temperatures %}
+                                <option value="{{ t }}" {{ 'selected' if (request.args.get('temperature') == t or (contact and contact.temperature == t)) else '' }}>{{ t.title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                {% if current_user.is_admin_or_manager %}
+                <div>
+                    <label class="block text-[#71717A] mb-1 font-mono">Assigned Sales Executive</label>
+                    <select name="owner_agent_id" class="w-full bg-[#09090B] border border-[#27272A] rounded-lg px-3 py-2 text-[#FAFAFA] focus:outline-none">
+                        {% for a in agents %}
+                            <option value="{{ a.id }}" {{ 'selected' if contact and contact.owner_agent_id == a.id else '' }}>{{ a.full_name }} ({{ a.role_title }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-[#71717A] mb-1 font-mono">Notes / Requirement Details</label>
+                    <textarea name="notes" rows="3" placeholder="Key insights, client background, specific preferences..."
+                              class="w-full bg-[#09090B] border border-[#27272A] rounded-lg p-3 text-[#FAFAFA] placeholder-[#52525B] focus:outline-none font-mono">{{ request.args.get('notes', contact.notes if contact else '') }}</textarea>
+                </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="flex justify-end space-x-3 pt-4 border-t border-[#27272A]">
+                <a href="{{ url_for('leads.list_leads') }}" class="px-4 py-2 bg-[#18181B] hover:bg-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] font-medium rounded-lg transition border border-[#27272A]">
+                    Cancel
+                </a>
+                <button type="submit" class="px-5 py-2 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] font-semibold rounded-lg transition">
+                    {{ 'Update Lead Profile' if contact else 'Save & Open Customer 360 →' }}
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}
+

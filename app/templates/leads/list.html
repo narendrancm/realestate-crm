@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Leads Workspace — Apex Real Estate OS{% endblock %}
+{% block header_title %}Leads Workspace{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Top Action Bar & Filter Bar -->
+    <div class="moru-card p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            
+            <!-- Search & Filters -->
+            <form method="GET" action="{{ url_for('leads.list_leads') }}" class="flex flex-wrap items-center gap-2.5 flex-1">
+                <div class="relative flex-1 min-w-[200px] max-w-sm">
+                    <input type="text" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search name, phone, email, city..."
+                           class="w-full bg-[#09090B] border border-[#27272A] rounded-lg pl-8 pr-3 py-1.5 text-xs text-[#FAFAFA] placeholder-[#71717A] focus:outline-none focus:border-[#FAFAFA] transition">
+                    <i data-lucide="search" class="w-3.5 h-3.5 text-[#71717A] absolute left-2.5 top-2"></i>
+                </div>
+
+                <select name="lifecycle_stage" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#A1A1AA] focus:outline-none">
+                    <option value="">All Stages</option>
+                    {% for s in stages %}
+                        <option value="{{ s }}" {{ 'selected' if request.args.get('lifecycle_stage') == s else '' }}>{{ s.replace('_', ' ').title() }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="temperature" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#A1A1AA] focus:outline-none">
+                    <option value="">All Intent</option>
+                    {% for t in temperatures %}
+                        <option value="{{ t }}" {{ 'selected' if request.args.get('temperature') == t else '' }}>{{ t.title() }}</option>
+                    {% endfor %}
+                </select>
+
+                <select name="project_id" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#A1A1AA] focus:outline-none">
+                    <option value="">All Projects</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}" {{ 'selected' if request.args.get('project_id') == p.id|string else '' }}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+
+                {% if current_user.is_admin_or_manager %}
+                <select name="owner_agent_id" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#A1A1AA] focus:outline-none">
+                    <option value="">All Sales Reps</option>
+                    {% for a in agents %}
+                        <option value="{{ a.id }}" {{ 'selected' if request.args.get('owner_agent_id') == a.id|string else '' }}>{{ a.full_name }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                <input type="hidden" name="view" value="{{ view_mode }}">
+            </form>
+
+            <!-- Actions & View Toggles -->
+            <div class="flex items-center space-x-2.5">
+                <div class="flex items-center bg-[#09090B] p-1 rounded-lg border border-[#27272A]">
+                    <a href="{{ url_for('leads.list_leads', view='table', q=request.args.get('q', ''), lifecycle_stage=request.args.get('lifecycle_stage', ''), temperature=request.args.get('temperature', ''), project_id=request.args.get('project_id', ''), owner_agent_id=request.args.get('owner_agent_id', '')) }}" 
+                       class="p-1 rounded-md text-xs {{ 'bg-[#27272A] text-[#FAFAFA]' if view_mode == 'table' else 'text-[#71717A] hover:text-[#FAFAFA]' }}" title="Table View">
+                        <i data-lucide="table" class="w-3.5 h-3.5"></i>
+                    </a>
+                    <a href="{{ url_for('leads.list_leads', view='kanban', q=request.args.get('q', ''), lifecycle_stage=request.args.get('lifecycle_stage', ''), temperature=request.args.get('temperature', ''), project_id=request.args.get('project_id', ''), owner_agent_id=request.args.get('owner_agent_id', '')) }}" 
+                       class="p-1 rounded-md text-xs {{ 'bg-[#27272A] text-[#FAFAFA]' if view_mode == 'kanban' else 'text-[#71717A] hover:text-[#FAFAFA]' }}" title="Kanban View">
+                        <i data-lucide="kanban" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+
+                <a href="{{ url_for('reports.export_csv', report_type='leads') }}" class="px-2.5 py-1.5 bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA] text-xs rounded-lg flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Export</span>
+                </a>
+
+                <a href="{{ url_for('leads.create_lead') }}" class="px-3 py-1.5 bg-[#FAFAFA] text-[#09090B] font-semibold text-xs rounded-lg hover:bg-[#E4E4E7] transition flex items-center gap-1">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                    <span>New Lead</span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Main View Container -->
+    {% if view_mode == 'kanban' %}
+        {% include "leads/_kanban_view.html" %}
+    {% else %}
+        {% include "leads/_leads_table.html" %}
+    {% endif %}
+
+</div>
+{% endblock %}
+

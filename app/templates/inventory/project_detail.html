@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} — Tower Elevation Grid{% endblock %}
+{% block header_title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Project Header Overview Card -->
+    <div class="moru-card p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-3">
+                    <h1 class="text-xl font-semibold text-[#FAFAFA]">{{ project.name }}</h1>
+                    <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#18181B] border border-[#27272A] text-[#A1A1AA] uppercase">
+                        {{ project.status.replace('_', ' ') }}
+                    </span>
+                </div>
+                <p class="text-xs text-[#71717A] mt-1 font-mono">
+                    📍 {{ project.location }}, {{ project.city }} • RERA: <strong class="text-[#A1A1AA]">{{ project.rera_id or 'TN/RERA/2026/8912' }}</strong> • Developer: {{ project.developer_name or 'Apex Developers Ltd.' }}
+                </p>
+            </div>
+
+            <!-- Stats Ribbon -->
+            <div class="flex items-center space-x-4 font-mono text-xs text-right">
+                <div>
+                    <span class="text-[#71717A] block text-[10px] uppercase">Total Units</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">{{ all_units_count }}</span>
+                </div>
+                <div class="border-l border-[#27272A] pl-4">
+                    <span class="text-[#71717A] block text-[10px] uppercase">Available</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">{{ available_count }}</span>
+                </div>
+                <div class="border-l border-[#27272A] pl-4">
+                    <span class="text-[#71717A] block text-[10px] uppercase">On Hold</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">{{ hold_count }}</span>
+                </div>
+                <div class="border-l border-[#27272A] pl-4">
+                    <span class="text-[#71717A] block text-[10px] uppercase">Booked</span>
+                    <span class="text-base font-semibold text-[#FAFAFA]">{{ booked_count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visual Tower Controls & Color Legend -->
+    <div class="moru-card p-4 space-y-4">
+        
+        <!-- Tower Selector Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#27272A] pb-3">
+            <div class="flex items-center space-x-2">
+                <span class="text-xs font-mono uppercase text-[#71717A] mr-2">Tower:</span>
+                {% for b in buildings %}
+                    <a href="{{ url_for('inventory.view_project', id=project.id, building_id=b.id) }}" 
+                       class="px-3 py-1.5 rounded-lg text-xs font-mono transition {{ 'bg-[#FAFAFA] text-[#09090B] font-semibold' if active_building and active_building.id == b.id else 'bg-[#18181B] border border-[#27272A] text-[#A1A1AA] hover:text-[#FAFAFA]' }}">
+                        {{ b.name }} ({{ b.units|length }} Units)
+                    </a>
+                {% endfor %}
+            </div>
+
+            <!-- Status Legend -->
+            <div class="flex flex-wrap items-center gap-3.5 font-mono text-[11px] text-[#A1A1AA]">
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                    <span>Available</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
+                    <span>Hold</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#8B5CF6]"></span>
+                    <span>Blocked</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#3B82F6]"></span>
+                    <span>Booked</span>
+                </div>
+                <div class="flex items-center space-x-1.5">
+                    <span class="w-2 h-2 rounded-full bg-[#52525B]"></span>
+                    <span>Sold</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Chips -->
+        <form method="GET" action="{{ url_for('inventory.view_project', id=project.id) }}" class="flex flex-wrap items-center gap-2.5">
+            <input type="hidden" name="building_id" value="{{ active_building.id if active_building else '' }}">
+
+            <select name="status" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                <option value="">Status: All</option>
+                {% for st in unit_statuses %}
+                    <option value="{{ st }}" {{ 'selected' if selected_status == st else '' }}>{{ st.title() }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="unit_type" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                <option value="">Config: All</option>
+                {% for ut in unit_types %}
+                    <option value="{{ ut }}" {{ 'selected' if selected_type == ut else '' }}>{{ ut }}</option>
+                {% endfor %}
+            </select>
+
+            <select name="facing" onchange="this.form.submit()" class="bg-[#09090B] border border-[#27272A] rounded-lg px-2.5 py-1 text-xs font-mono text-[#FAFAFA] focus:outline-none">
+                <option value="">Facing: All</option>
+                {% for f in facings %}
+                    <option value="{{ f }}" {{ 'selected' if request.args.get('facing') == f else '' }}>{{ f }} Facing</option>
+                {% endfor %}
+            </select>
+        </form>
+
+    </div>
+
+    <!-- TOWER ELEVATION GRID (Floor by Floor) -->
+    <div class="moru-card p-6 space-y-4 overflow-x-auto">
+        <div class="flex items-center justify-between border-b border-[#27272A] pb-2.5">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-[#A1A1AA] font-semibold flex items-center gap-2">
+                <i data-lucide="layers" class="w-3.5 h-3.5 text-[#71717A]"></i>
+                <span>{{ active_building.name if active_building else 'Building' }} — Floor Elevation</span>
+            </h3>
+            <span class="text-[10px] font-mono text-[#71717A]">Click any unit to open slide-over drawer</span>
+        </div>
+
+        <div class="space-y-2.5 min-w-[700px]">
+            {% for floor_data in floors_with_units %}
+                <div class="flex items-center space-x-3 p-2 rounded-lg bg-[#09090B] border border-[#27272A] hover:border-[#3F3F46] transition">
+                    
+                    <!-- Floor Level -->
+                    <div class="w-20 shrink-0 font-mono text-xs font-medium text-[#71717A] border-r border-[#27272A] pr-3 text-right">
+                        <span>Floor {{ floor_data.floor_number }}</span>
+                    </div>
+
+                    <!-- Floor Units Row -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 flex-1">
+                        {% for unit in floor_data.units %}
+                            <div onclick="openUnitDrawer('{{ unit.id }}')"
+                                 class="p-2.5 rounded-lg border border-[#27272A] bg-[#121215] font-mono text-xs cursor-pointer hover:border-[#52525B] transition shadow-sm">
+                                
+                                <div class="flex items-center justify-between">
+                                    <span class="font-medium text-xs text-[#FAFAFA]">{{ unit.unit_number }}</span>
+                                    <span class="w-2 h-2 rounded-full
+                                        {{ 'bg-[#10B981]' if unit.status == 'available' else '' }}
+                                        {{ 'bg-[#F59E0B]' if unit.status == 'hold' else '' }}
+                                        {{ 'bg-[#8B5CF6]' if unit.status == 'blocked' else '' }}
+                                        {{ 'bg-[#3B82F6]' if unit.status == 'booked' else '' }}
+                                        {{ 'bg-[#52525B]' if unit.status == 'sold' else '' }}">
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center justify-between text-[10px] text-[#71717A] mt-1">
+                                    <span>{{ unit.unit_type }} • {{ unit.carpet_area_sqft }} sqft</span>
+                                    <span>{{ unit.facing[0] if unit.facing else '' }}</span>
+                                </div>
+
+                                <div class="flex items-center justify-between text-[11px] font-medium text-[#FAFAFA] mt-1 pt-1 border-t border-[#27272A]">
+                                    <span>
+                                        {% if unit.total_price >= 10000000 %}
+                                            ₹{{ "%.2f"|format(unit.total_price / 10000000) }} Cr
+                                        {% else %}
+                                            ₹{{ "%.1f"|format(unit.total_price / 100000) }} L
+                                        {% endif %}
+                                    </span>
+                                    <span class="text-[9px] text-[#A1A1AA]">View →</span>
+                                </div>
+
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</div>
+
+<!-- INTERACTIVE UNIT DRAWER CONTAINER -->
+<div id="unit-drawer-modal" class="fixed inset-0 z-50 bg-[#09090B]/80 backdrop-blur-sm hidden flex justify-end">
+    <div id="unit-drawer-content" class="w-full max-w-lg bg-[#121215] border-l border-[#27272A] h-full overflow-y-auto p-6 space-y-6 shadow-2xl">
+        <!-- Content loaded dynamically via openUnitDrawer -->
+    </div>
+</div>
+
+<script>
+    async function openUnitDrawer(unitId) {
+        const modal = document.getElementById('unit-drawer-modal');
+        const container = document.getElementById('unit-drawer-content');
+        modal.classList.remove('hidden');
+        container.innerHTML = '<div class="p-8 text-center font-mono text-xs text-[#A1A1AA]">Loading unit telemetry...</div>';
+        
+        try {
+            const res = await fetch(`/inventory/units/${unitId}?modal=1`);
+            const html = await res.text();
+            container.innerHTML = html;
+            lucide.createIcons();
+        } catch (e) {
+            container.innerHTML = '<div class="text-[#EF4444] font-mono text-xs p-4">Error loading unit details.</div>';
+        }
+    }
+
+    function closeUnitDrawer() {
+        document.getElementById('unit-drawer-modal').classList.add('hidden');
+    }
+</script>
+{% endblock %}
+

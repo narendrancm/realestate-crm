@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Bookings Ledger — Apex Real Estate OS{% endblock %}
+{% block header_title %}Bookings & Collections{% endblock %}
+
+{% block content %}
+<div class="space-y-6 max-w-7xl mx-auto">
+
+    <!-- Top Collections Summary Ribbon -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-[#121215] border border-[#27272A] rounded-xl font-mono text-xs">
+        <div class="px-3 py-1">
+            <span class="text-[10px] uppercase text-[#71717A] block">Agreement Revenue</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "%.2f"|format(total_booking_revenue / 10000000) }} Cr
+            </div>
+            <p class="text-[10px] text-[#71717A] mt-0.5">{{ bookings|length }} confirmed units</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Realized Collections</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "%.2f"|format(total_collected / 10000000) }} Cr
+            </div>
+            <p class="text-[10px] text-[#10B981] mt-0.5">Verified receipts</p>
+        </div>
+
+        <div class="px-3 py-1 border-t md:border-t-0 md:border-l border-[#27272A]">
+            <span class="text-[10px] uppercase text-[#71717A] block">Total Outstanding</span>
+            <div class="text-base font-semibold text-[#FAFAFA] mt-0.5">
+                ₹{{ "%.2f"|format(total_outstanding / 10000000) }} Cr
+            </div>
+            <a href="{{ url_for('bookings.collections_overview') }}" class="text-[10px] text-[#FAFAFA] hover:underline mt-0.5 block">
+                Collections Schedule →
+            </a>
+        </div>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="moru-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="moru-table w-full text-left text-xs">
+                <thead>
+                    <tr>
+                        <th class="px-5 py-3">Booking ID</th>
+                        <th class="px-5 py-3">Customer</th>
+                        <th class="px-5 py-3">Unit & Project</th>
+                        <th class="px-5 py-3">Agreement Value</th>
+                        <th class="px-5 py-3">Collected / Due</th>
+                        <th class="px-5 py-3">Status</th>
+                        <th class="px-5 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-[#27272A]">
+                    {% if bookings %}
+                        {% for b in bookings %}
+                            <tr class="hover:bg-[#18181B]/50 transition">
+                                
+                                <td class="px-5 py-3.5 font-mono">
+                                    <a href="{{ url_for('bookings.view_booking', id=b.id) }}" class="font-medium text-[#FAFAFA] hover:underline block">
+                                        {{ b.booking_number }}
+                                    </a>
+                                    <span class="text-[10px] text-[#71717A]">{{ b.booking_date.strftime('%b %d, %Y') }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5">
+                                    <a href="{{ url_for('leads.view_lead', id=b.contact_id) }}" class="font-medium text-[#FAFAFA] hover:underline">
+                                        {{ b.contact.full_name if b.contact else 'Client' }}
+                                    </a>
+                                    <span class="text-[10px] text-[#71717A] font-mono block">{{ b.contact.phone if b.contact else '' }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5">
+                                    <span class="font-medium text-[#FAFAFA] block">Unit {{ b.unit.unit_number if b.unit else 'N/A' }}</span>
+                                    <span class="text-[10px] text-[#71717A] font-mono">{{ b.unit.project.name if b.unit and b.unit.project else 'Project' }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5 font-mono font-medium text-[#FAFAFA]">
+                                    ₹{{ "{:,.0f}".format(b.total_agreement_value) }}
+                                </td>
+
+                                <td class="px-5 py-3.5 font-mono">
+                                    <span class="text-[#FAFAFA] font-medium block">₹{{ "{:,.0f}".format(b.total_paid_amount) }}</span>
+                                    <span class="text-[#71717A] text-[10px]">Due: ₹{{ "{:,.0f}".format(b.outstanding_amount) }}</span>
+                                </td>
+
+                                <td class="px-5 py-3.5">
+                                    <span class="inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded bg-[#18181B] text-[#A1A1AA] border border-[#27272A] uppercase">
+                                        <span class="w-1.5 h-1.5 rounded-full mr-1.5 {{ 'bg-[#10B981]' if b.status == 'confirmed' else 'bg-[#F59E0B]' }}"></span>
+                                        {{ b.status }}
+                                    </span>
+                                </td>
+
+                                <td class="px-5 py-3.5 text-right">
+                                    <a href="{{ url_for('bookings.view_booking', id=b.id) }}" class="px-3 py-1 bg-[#FAFAFA] hover:bg-[#E4E4E7] text-[#09090B] rounded-md text-xs font-semibold transition">
+                                        Milestones →
+                                    </a>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="px-5 py-12 text-center text-[#71717A] font-mono">
+                                No confirmed bookings yet.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

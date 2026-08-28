@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy — Apex Real Estate CRM{% endblock %}
+{% block header_title %}Privacy & Data Protection Policy{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6 font-mono text-xs text-zinc-300">
+    <div class="crm-card p-8 space-y-6">
+        <div>
+            <h1 class="text-xl font-bold text-zinc-100">Enterprise Privacy Policy</h1>
+            <p class="text-zinc-500 text-[11px] mt-1">Effective Date: August 2026 | Real Estate CRM Compliance</p>
+        </div>
+
+        <div class="space-y-4 leading-relaxed">
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">1. Customer Data & Real Estate Information Collection</h2>
+            <p>Apex Real Estate CRM operates as a multi-tenant sales operating system. Customer information collected—including property configuration preferences, budget allocations, site visit feedback, and transaction records—is strictly isolated to your authenticated Organization tenant.</p>
+
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">2. Multi-Channel Communication & Consent</h2>
+            <p>All client communications via WhatsApp, official SMS, telephony logs, and emails are processed strictly for real estate inquiry fulfillment, site visit coordination, and milestone billing updates. End-user opt-out and communication preferences are respected at all times.</p>
+
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">3. Zero-Data-Entry AI Processing</h2>
+            <p>Our Zero-Data-Entry parser and AI property matching algorithms analyze incoming inquiry messages in memory to extract structured requirements (configuration, budget, facing, visit timing). Extracted data is presented for human-in-the-loop review before mutating customer records.</p>
+
+            <h2 class="text-sm font-bold text-emerald-400 uppercase">4. Data Retention & Tenant Isolation</h2>
+            <p>Tenant data is partitioned with foreign key constraints and organization identifiers. Immutable audit logs are maintained for security compliance and fraud prevention.</p>
+        </div>
+
+        <div class="pt-4 border-t border-zinc-800 flex justify-between items-center text-[11px] text-zinc-500">
+            <span>Apex Real Estate Systems Ltd.</span>
+            <a href="{{ url_for('dashboard.index') }}" class="text-emerald-400 hover:underline">← Back to CRM</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

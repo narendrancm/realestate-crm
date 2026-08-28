@@ -21,13 +21,7 @@ def get_scoped_properties_query():
 @properties_bp.route('/', methods=['GET'])
 @login_required
 def list_properties():
-    query = get_scoped_properties_query()
-
-    status_filter = request.args.get('status')
-    type_filter = request.args.get('property_type')
-    min_price = request.args.get('min_price', type=float)
-    max_price = request.args.get('max_price', type=float)
-    search_q = request.args.get('q', '').strip()
+    return redirect(url_for('inventory.list_projects'))
 
     if status_filter:
         query = query.filter(Property.status == status_filter)
