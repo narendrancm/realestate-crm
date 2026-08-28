@@ -98,6 +98,10 @@ def quick_login(role_name):
     """
     user = User.query.filter_by(role=role_name, is_active=True).first()
     if not user:
+        from app.services.seeder import seed_if_empty
+        seed_if_empty()
+        user = User.query.filter_by(role=role_name, is_active=True).first()
+    if not user:
         user = User.query.first()
     if user:
         login_user(user)
